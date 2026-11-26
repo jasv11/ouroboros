@@ -251,18 +251,66 @@ export function Landing({ onConnect }: Props) {
 
       <Divider />
       <footer className="relative">
-        <div className="max-w-6xl mx-auto px-5 md:px-8 py-8 flex flex-wrap items-center justify-between gap-3 text-sm text-kumo-subtle">
-          <span className="flex items-center gap-2">
-            <Logo size={16} /> Ouroboros · MIT · runs on Cloudflare Workers
-          </span>
-          <a
-            href={REPO}
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-kumo-default"
-          >
-            Source on GitHub
-          </a>
+        <div className="max-w-6xl mx-auto px-5 md:px-8 pt-12 pb-8">
+          <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+            <div>
+              <div className="flex items-center gap-2 font-semibold">
+                <Logo /> Ouroboros
+              </div>
+              <p className="mt-3 max-w-xs text-sm text-kumo-subtle">
+                Finds Cloudflare code that runs up the bill on its own, and
+                fixes it only when you say so.
+              </p>
+            </div>
+            <FooterLinks title="Product">
+              <FooterLink onClick={onConnect}>Watch your account</FooterLink>
+              <FooterLink href="#how">How it works</FooterLink>
+              <FooterLink href={`${REPO}/blob/main/docs/FINDINGS.md`}>
+                What the data shows
+              </FooterLink>
+            </FooterLinks>
+            <FooterLinks title="Use it">
+              <FooterLink href={`${REPO}/tree/main/cli`}>
+                Command line
+              </FooterLink>
+              <FooterLink
+                href={`${REPO}/tree/main/cli#use-it-from-a-coding-agent`}
+              >
+                MCP server
+              </FooterLink>
+              <FooterLink href={`${REPO}#development`}>
+                Deploy your own copy
+              </FooterLink>
+            </FooterLinks>
+            <FooterLinks title="Project">
+              <FooterLink href={REPO}>Source on GitHub</FooterLink>
+              <FooterLink href={`${REPO}/issues`}>Report an issue</FooterLink>
+              <FooterLink href={`${REPO}/blob/main/LICENSE`}>
+                License
+              </FooterLink>
+            </FooterLinks>
+          </div>
+
+          <div className="mt-12">
+            <Divider />
+          </div>
+          <div className="pt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between font-mono text-xs text-kumo-subtle">
+            <span>
+              MIT licensed · Built by{" "}
+              <a
+                href="https://github.com/jasv11"
+                target="_blank"
+                rel="noreferrer"
+                className="hover:text-kumo-default"
+              >
+                Jaswanth Vadlamudi
+              </a>
+            </span>
+            <span>
+              An independent project, not affiliated with Cloudflare. Costs are
+              estimates.
+            </span>
+          </div>
         </div>
       </footer>
     </div>
@@ -317,6 +365,53 @@ function Point({ children }: { children: React.ReactNode }) {
     <li className="flex gap-3">
       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-[1px] bg-accent" />
       <span>{children}</span>
+    </li>
+  );
+}
+
+function FooterLinks({
+  title,
+  children
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <div className="font-mono text-xs uppercase tracking-wider text-kumo-subtle">
+        {title}
+      </div>
+      <ul className="mt-3 space-y-2 text-sm">{children}</ul>
+    </div>
+  );
+}
+
+function FooterLink({
+  href,
+  onClick,
+  children
+}: {
+  href?: string;
+  onClick?: () => void;
+  children: React.ReactNode;
+}) {
+  const cls = "text-kumo-default hover:text-accent";
+  const external = href?.startsWith("http");
+  return (
+    <li>
+      {onClick ? (
+        <button className={cls} onClick={onClick}>
+          {children}
+        </button>
+      ) : (
+        <a
+          className={cls}
+          href={href}
+          {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+        >
+          {children}
+        </a>
+      )}
     </li>
   );
 }
