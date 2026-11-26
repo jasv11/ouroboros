@@ -1,6 +1,12 @@
 import { getAgentByName, routeAgentRequest } from "agents";
 import { accountsForToken } from "./core/cloudflare.ts";
-import { isChatName, isMonitorName, monitorName } from "./core/ids.ts";
+import {
+  isChatName,
+  isMonitorName,
+  monitorName,
+  monitorOfChat,
+  OWN_MONITOR
+} from "./core/ids.ts";
 
 export { Monitor } from "./monitor.ts";
 export { Chat } from "./chat.ts";
@@ -15,12 +21,18 @@ export default {
     if (url.pathname === "/api/connect" && request.method === "POST") {
       return connect(request, env);
     }
+    if (url.pathname === "/api/config") {
+      return Response.json({ ownAccount: showOwnAccount(env) });
+    }
 
     // Only names we hand out, so random paths can't create agents.
     const m = AGENT_PATH.exec(url.pathname);
     if (m) {
       const ok = m[1] === "monitor" ? isMonitorName(m[2]) : isChatName(m[2]);
-      if (!ok) return new Response("Not found", { status: 404 });
+      // The deployment's own account ("default") is private unless shown on purpose.
+      const own = monitorOfName(m[1], m[2]) === OWN_MONITOR;
+      if (!ok || (own && !showOwnAccount(env)))
+        return new Response("Not found", { status: 404 });
     }
 
     return (
@@ -71,6 +83,11 @@ async function connect(request: Request, env: Env) {
     )
   });
 }
+
+const showOwnAccount = (env: Env) => String(env.SHOW_OWN_ACCOUNT) === "true";
+
+const monitorOfName = (kind: string, name: string) =>
+  kind === "monitor" ? name : monitorOfChat(name);
 
 const error = (message: string, status = 400) =>
   Response.json({ error: message }, { status });

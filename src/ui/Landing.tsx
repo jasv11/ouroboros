@@ -1,15 +1,11 @@
-import { useCallback, useState } from "react";
-import { useAgent } from "agents/react";
-import { Badge, Button } from "@cloudflare/kumo";
+import { Button } from "@cloudflare/kumo";
 import {
   ArrowRightIcon,
   ArrowSquareOutIcon,
   GithubLogoIcon
 } from "@phosphor-icons/react";
-import type { Incident, Monitor, State } from "../monitor";
 import { Logo } from "./Logo";
 import { Divider, Label } from "./parts";
-import { ago, money } from "./lib";
 
 const REPO = "https://github.com/jasv11/ouroboros";
 
@@ -40,16 +36,9 @@ const INCIDENTS = [
   }
 ];
 
-const SHORT_PATTERN: Record<Incident["pattern"], string> = {
-  do_alarm_loop: "alarm loop",
-  d1_full_scan: "full-table scan",
-  queue_loop: "queue loop",
-  worker_self_fetch: "self-calling"
-};
+type Props = { onConnect: () => void };
 
-type Props = { onOpenDemo: () => void; onConnect: () => void };
-
-export function Landing({ onOpenDemo, onConnect }: Props) {
+export function Landing({ onConnect }: Props) {
   return (
     <div className="relative min-h-screen bg-kumo-canvas text-kumo-default overflow-x-hidden">
       <div
@@ -64,12 +53,9 @@ export function Landing({ onOpenDemo, onConnect }: Props) {
           <Logo /> Ouroboros
         </a>
         <div className="flex items-center gap-4 text-sm">
-          <button
-            className="text-kumo-subtle hover:text-kumo-default"
-            onClick={onOpenDemo}
-          >
-            Live demo
-          </button>
+          <a className="text-kumo-subtle hover:text-kumo-default" href="#how">
+            How it works
+          </a>
           <a
             className="text-kumo-subtle hover:text-kumo-default inline-flex items-center gap-1"
             href={REPO}
@@ -82,8 +68,8 @@ export function Landing({ onOpenDemo, onConnect }: Props) {
       </nav>
 
       <Divider />
-      <header className="relative max-w-6xl mx-auto px-5 md:px-8 pt-14 pb-20 grid gap-10 md:grid-cols-[1.1fr_1fr] items-center">
-        <div>
+      <header className="relative max-w-6xl mx-auto px-5 md:px-8 pt-14 pb-16">
+        <div className="max-w-3xl">
           <Label>Cost loops on Cloudflare</Label>
           <h1 className="mt-4 text-4xl md:text-5xl font-semibold tracking-tight leading-[1.1]">
             Find the Cloudflare code that's quietly running up your bill.
@@ -96,24 +82,44 @@ export function Landing({ onOpenDemo, onConnect }: Props) {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <button
-              onClick={onOpenDemo}
+              onClick={onConnect}
               className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
             >
-              See it catch a live bug <ArrowRightIcon size={16} />
+              Watch your own account <ArrowRightIcon size={16} />
             </button>
-            <button
-              onClick={onConnect}
+            <a
+              href={REPO}
+              target="_blank"
+              rel="noreferrer"
               className="inline-flex items-center gap-2 rounded-md bg-kumo-base px-4 py-2.5 text-sm font-medium ring-1 ring-kumo-line hover:ring-kumo-default"
             >
-              Watch your own account
-            </button>
+              <GithubLogoIcon size={16} /> View the source
+            </a>
           </div>
           <p className="mt-4 font-mono text-xs text-kumo-subtle">
             Read-only token. Nothing changes without your approval. Free and
             open source.
           </p>
         </div>
-        <LivePreview onOpen={onOpenDemo} />
+        <figure className="mt-12 overflow-hidden rounded-md ring-1 ring-kumo-line bg-kumo-base">
+          <div className="flex items-center gap-1.5 px-3 py-2 border-b border-dashed border-kumo-line">
+            <span className="h-2 w-2 rounded-full bg-kumo-line" />
+            <span className="h-2 w-2 rounded-full bg-kumo-line" />
+            <span className="h-2 w-2 rounded-full bg-kumo-line" />
+            <span className="ml-2 font-mono text-xs text-kumo-subtle">
+              Ouroboros catching a queue loop and a Worker calling itself on a
+              test account
+            </span>
+          </div>
+          <img
+            src="/demo.gif"
+            alt="Ouroboros finding a queue feedback loop and a Worker calling itself, with the evidence and the exact fix request for each"
+            width={1512}
+            height={785}
+            loading="lazy"
+            className="block w-full h-auto"
+          />
+        </figure>
       </header>
 
       <Divider />
@@ -151,7 +157,10 @@ export function Landing({ onOpenDemo, onConnect }: Props) {
       </section>
 
       <Divider />
-      <section className="relative max-w-6xl mx-auto px-5 md:px-8 py-16">
+      <section
+        id="how"
+        className="relative max-w-6xl mx-auto px-5 md:px-8 py-16 scroll-mt-4"
+      >
         <Label n={2}>How it works</Label>
         <h2 className="mt-3 text-2xl md:text-3xl font-semibold tracking-tight">
           From usage numbers to one approved fix
@@ -257,78 +266,6 @@ export function Landing({ onOpenDemo, onConnect }: Props) {
           </a>
         </div>
       </footer>
-    </div>
-  );
-}
-
-/** The demo account's newest incident, live, so the page shows the tool working. */
-function LivePreview({ onOpen }: { onOpen: () => void }) {
-  const [state, setState] = useState<State | null>(null);
-  useAgent<Monitor, State>({
-    agent: "Monitor",
-    name: "default",
-    onStateUpdate: useCallback((s: State) => setState(s), [])
-  });
-  const inc = state?.incidents[0];
-
-  return (
-    <button
-      onClick={onOpen}
-      className="text-left rounded-md bg-kumo-base ring-1 ring-kumo-line p-5 hover:ring-accent transition-shadow"
-    >
-      <div className="flex items-center justify-between font-mono text-xs text-kumo-subtle">
-        <span className="inline-flex items-center gap-2 uppercase tracking-wider">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-kumo-danger opacity-60 animate-ping" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-kumo-danger" />
-          </span>
-          Live from the demo account
-        </span>
-        {state?.lastScan && <span>scanned {ago(state.lastScan.at)}</span>}
-      </div>
-
-      {inc ? (
-        <div className="mt-4">
-          <div className="flex items-start justify-between gap-3">
-            <div className="font-semibold">{inc.resource}</div>
-            <Badge
-              variant={inc.severity === "high" ? "destructive" : "secondary"}
-            >
-              {SHORT_PATTERN[inc.pattern]}
-            </Badge>
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
-            <Stat label="per hour (est.)" value={money(inc.costPerHour)} />
-            <Stat
-              label="by month end at this rate"
-              value={money(inc.projectedToMonthEnd)}
-            />
-          </div>
-          {inc.request && (
-            <pre className="mt-4 rounded-md bg-kumo-recessed p-3 text-xs font-mono whitespace-pre-wrap break-all text-kumo-subtle">
-              {`${inc.request.method} ${inc.request.path}\n${inc.request.body}`}
-            </pre>
-          )}
-          <div className="mt-4 text-sm font-medium text-accent inline-flex items-center gap-1">
-            Open the incident <ArrowRightIcon size={14} />
-          </div>
-        </div>
-      ) : (
-        <div className="mt-4 text-sm text-kumo-subtle">
-          {state
-            ? "No incident right now. The demo's bugs run on demand; open the demo to see past ones."
-            : "Connecting to the demo account..."}
-        </div>
-      )}
-    </button>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-md bg-kumo-recessed px-3 py-2">
-      <div className="text-lg font-semibold tabular-nums">{value}</div>
-      <div className="font-mono text-xs text-kumo-subtle">{label}</div>
     </div>
   );
 }

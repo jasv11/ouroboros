@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { Button } from "@cloudflare/kumo";
-import { MoonIcon, SunIcon } from "@phosphor-icons/react";
+import {
+  ChatCircleIcon,
+  MoonIcon,
+  SunIcon,
+  XIcon
+} from "@phosphor-icons/react";
 import { useAgent } from "agents/react";
 import type { Monitor } from "./monitor";
 import { ChatPanel } from "./ui/ChatPanel";
@@ -9,7 +14,7 @@ import { Incidents } from "./ui/Incidents";
 import { Landing } from "./ui/Landing";
 import { Logo } from "./ui/Logo";
 import { Divider, primaryButton, secondaryButton } from "./ui/parts";
-import { DEMO, errorText, prefs, tokens, workspace as saved } from "./ui/lib";
+import { errorText, OWN, prefs, tokens, workspace as saved } from "./ui/lib";
 import type { Workspace } from "./ui/lib";
 
 type Page = "landing" | "app" | "connect";
@@ -29,12 +34,21 @@ const pageOf = (path: string): Page =>
 
 export default function App() {
   const [page, setPage] = useState<Page>(() => pageOf(location.pathname));
-  const [workspace, setWorkspace] = useState<Workspace>(saved.load);
+  const [workspace, setWorkspace] = useState<Workspace | null>(saved.load);
+  const [ownAccount, setOwnAccount] = useState(false);
 
   useEffect(() => {
     const onPop = () => setPage(pageOf(location.pathname));
     addEventListener("popstate", onPop);
     return () => removeEventListener("popstate", onPop);
+  }, []);
+
+  // A self-hosted copy can show its own account; the public site doesn't.
+  useEffect(() => {
+    fetch("/api/config")
+      .then((r) => r.json() as Promise<{ ownAccount?: boolean }>)
+      .then((c) => setOwnAccount(Boolean(c.ownAccount)))
+      .catch(() => {});
   }, []);
 
   function go(p: Page) {
@@ -43,25 +57,24 @@ export default function App() {
     scrollTo(0, 0);
   }
 
-  function open(w: Workspace) {
+  function open(w: Workspace | null) {
     saved.save(w);
     setWorkspace(w);
-    go("app");
+    go(w ? "app" : "connect");
   }
 
   if (page === "landing") {
-    return (
-      <Landing onOpenDemo={() => open(DEMO)} onConnect={() => go("connect")} />
-    );
+    return <Landing onConnect={() => go(workspace ? "app" : "connect")} />;
   }
 
-  const connecting = page === "connect";
+  const current = workspace ?? (ownAccount ? OWN : null);
+  const connecting = page === "connect" || !current;
 
   return (
     <div className="flex flex-col h-screen bg-kumo-canvas text-kumo-default">
       <header className="px-5 md:px-8 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
-          <div className="min-w-0">
+          <div className="min-w-0 flex items-center gap-3">
             <a
               href="/"
               onClick={(e) => {
@@ -72,27 +85,23 @@ export default function App() {
             >
               <Logo /> Ouroboros
             </a>
-            <div className="mt-0.5 font-mono text-xs text-kumo-subtle truncate">
-              {workspace.monitor === DEMO.monitor
-                ? "Live demo: a test account with four planted bugs"
-                : `Watching ${workspace.name}`}
-            </div>
+            {current && !connecting && (
+              <span className="hidden sm:inline font-mono text-xs text-kumo-subtle truncate">
+                / {current.name}
+              </span>
+            )}
           </div>
           <div className="flex items-center gap-2">
-            {workspace.monitor === DEMO.monitor ? (
-              <button className={primaryButton} onClick={() => go("connect")}>
-                Watch your own account
+            {current && !connecting && current.monitor !== OWN.monitor && (
+              <Disconnect workspace={current} onDone={() => open(null)} />
+            )}
+            {!connecting && (
+              <button className={secondaryButton} onClick={() => go("connect")}>
+                {current ? "Switch account" : "Connect"}
               </button>
-            ) : (
-              <>
-                <button className={secondaryButton} onClick={() => open(DEMO)}>
-                  Live demo
-                </button>
-                <Disconnect workspace={workspace} onDone={() => open(DEMO)} />
-              </>
             )}
             <a
-              className="text-sm text-kumo-subtle hover:text-kumo-default"
+              className="hidden sm:inline text-sm text-kumo-subtle hover:text-kumo-default"
               href="https://github.com/jasv11/ouroboros"
               target="_blank"
               rel="noreferrer"
@@ -106,19 +115,52 @@ export default function App() {
       <Divider />
 
       {connecting ? (
-        <main className="flex-1 overflow-y-auto p-4">
-          <Connect onConnected={open} onCancel={() => go("app")} />
+        <main className="flex-1 overflow-y-auto px-5 py-6">
+          <Connect
+            onConnected={open}
+            onCancel={() => (current ? go("app") : go("landing"))}
+            cancelLabel={current ? "Back to the account" : "Back"}
+          />
         </main>
       ) : (
-        <main
-          key={workspace.monitor}
-          className="flex-1 min-h-0 max-w-6xl w-full mx-auto grid grid-cols-1 md:grid-cols-[1.2fr_1fr] gap-6 px-5 md:px-8 py-6"
-        >
-          <Incidents workspace={workspace} />
-          <ChatPanel workspace={workspace} />
-        </main>
+        <AccountView key={current.monitor} workspace={current} />
       )}
     </div>
+  );
+}
+
+function AccountView({ workspace }: { workspace: Workspace }) {
+  const [chat, setChat] = useState(false);
+  return (
+    <>
+      <main className="flex-1 min-h-0 max-w-6xl w-full mx-auto px-5 md:px-8 py-6 flex flex-col">
+        <Incidents workspace={workspace} />
+      </main>
+
+      {chat ? (
+        <aside className="fixed inset-y-0 right-0 z-20 w-full sm:w-[400px] bg-kumo-canvas ring-1 ring-kumo-line flex flex-col p-4">
+          <ChatPanel
+            workspace={workspace}
+            action={
+              <button
+                className={secondaryButton}
+                onClick={() => setChat(false)}
+                aria-label="Close chat"
+              >
+                <XIcon size={14} />
+              </button>
+            }
+          />
+        </aside>
+      ) : (
+        <button
+          className={`${primaryButton} fixed bottom-5 right-5 z-20 shadow-lg`}
+          onClick={() => setChat(true)}
+        >
+          <ChatCircleIcon size={16} /> Ask about this account
+        </button>
+      )}
+    </>
   );
 }
 

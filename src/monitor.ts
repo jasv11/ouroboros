@@ -316,8 +316,8 @@ export class Monitor extends Agent<Env, State> {
           status: i.status,
           firstSeen: i.firstSeen,
           lastSeen: i.lastSeen,
-          estimatedCostPerHourUSD: i.costPerHour,
-          estimatedCostToMonthEndUSD: i.projectedToMonthEnd,
+          estimatedCostPerHourUSD: roughly(i.costPerHour),
+          estimatedCostToMonthEndUSD: roughly(i.projectedToMonthEnd),
           evidence: i.evidence,
           proposedFix: i.request?.summary ?? i.fix.note
         })),
@@ -390,3 +390,7 @@ function safeEqual(a: string, b: string) {
 
 export const message = (e: unknown) =>
   e instanceof Error ? e.message : String(e);
+
+/** Two significant figures: these are estimates, and the model quotes them. */
+const roughly = (n: number) =>
+  Number.isFinite(n) ? Number(n.toPrecision(2)) : n;

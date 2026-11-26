@@ -37,7 +37,10 @@
   "vars": {
     // "true": scan the last 30 minutes with low thresholds, so the capped
     // demo app is caught. "false": scan the last hour with real-world thresholds.
-    "DEMO_MODE": "true"
+    "DEMO_MODE": "true",
+    // "true": the UI shows this deployment's own account (CF_ACCOUNT_ID) to
+    // anyone who opens it. "false": only accounts people connect themselves.
+    "SHOW_OWN_ACCOUNT": "false"
   },
   // Secrets (wrangler secret put, or .dev.vars locally; never in this file):
   //   CF_ACCOUNT_ID   account to watch

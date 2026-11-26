@@ -4,9 +4,9 @@ _Catches Cloudflare code that eats its own tail (and your bill)._
 
 Ouroboros watches a Cloudflare account for usage that runs away on its own: Durable Object alarms that re-arm forever, D1 queries that read the whole table on every call, queues that feed themselves, Workers that call themselves. It names the one resource causing it, explains why in plain English, and proposes a fix for that resource only. Nothing changes until you approve it.
 
-**Live demo:** https://ouroboros.mworks1404.workers.dev, watching a test account with all four bugs planted. Costs shown are estimates.
+**Try it:** https://ouroboros.mworks1404.workers.dev with a read-only token. The recording below is from a test account with all four bugs planted. Costs shown are estimates.
 
-![The landing page, then the live demo's incidents: a queue feedback loop and a Worker calling itself, each with its evidence and the exact fix request](docs/images/demo.gif)
+![The landing page, then a test account's incidents: a queue feedback loop and a Worker calling itself, each with its evidence and the exact fix request](public/demo.gif)
 
 [![ci](https://github.com/jasv11/ouroboros/actions/workflows/ci.yml/badge.svg)](https://github.com/jasv11/ouroboros/actions/workflows/ci.yml)
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/jasv11/ouroboros)
@@ -24,10 +24,9 @@ In most of these, the first sign was the invoice. [Spend Management](https://blo
 
 ## Use it
 
-1. **Look at the demo.** The link above watches a test account. In the demo, approving a fix is a dry run that shows the exact request it would send.
-2. **Watch your own account.** Click _Watch your own account_, create a token from the pre-filled link (read-only: Account Analytics, Billing, Workers Scripts, Queues, R2), and paste it. Ouroboros finds the account from the token. The token stays in your browser and is sent with each scan. Scans run every 5 minutes while the page is open.
-3. **From a terminal or a coding agent.** `npx ouroboros-cf scan` checks an account, and `npx ouroboros-cf check .` looks for loop patterns in code before you deploy. `npx ouroboros-cf mcp` exposes both to Claude Code, Codex or Cursor. Everything runs locally with your token. See [cli/README.md](cli/README.md).
-4. **Deploy your own copy.** Use the button above, or see [Development](#development). Your copy scans your account every 5 minutes with the tab closed, using a token you store as a Worker secret.
+1. **Watch your own account.** Click _Watch your own account_, create a token from the pre-filled link (read-only: Account Analytics, Billing, Workers Scripts, Queues, R2), and paste it. Ouroboros finds the account from the token. The token stays in your browser and is sent with each scan. Scans run every 5 minutes while the page is open.
+2. **From a terminal or a coding agent.** `npx ouroboros-cf scan` checks an account, and `npx ouroboros-cf check .` looks for loop patterns in code before you deploy. `npx ouroboros-cf mcp` exposes both to Claude Code, Codex or Cursor. Everything runs locally with your token. See [cli/README.md](cli/README.md).
+3. **Deploy your own copy.** Use the button above, or see [Development](#development). Your copy scans your account every 5 minutes with the tab closed, using a token you store as a Worker secret. Set `SHOW_OWN_ACCOUNT` to `"true"` in `wrangler.jsonc` to see that account in the UI; it is off by default because anyone with the URL could then see its incidents. Without a write token, an approved fix is a dry run that shows the exact request.
 
 ## What it detects
 
@@ -88,7 +87,7 @@ npm run check                    # format, lint, types
 npm run deploy                   # then `wrangler secret put` each value from .dev.vars
 ```
 
-`demo/` is the test Worker the live demo watches. Deploy it twice, so there's a good version to roll back to:
+`demo/` is the test Worker used for the recording above. Deploy it twice, so there's a good version to roll back to:
 
 ```sh
 npx wrangler queues create ouroboros-demo-loop

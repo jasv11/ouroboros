@@ -12,7 +12,13 @@ import type { Chat } from "../chat";
 import { Label, primaryButton } from "./parts";
 import { textOf, visitorId, type Workspace } from "./lib";
 
-export function ChatPanel({ workspace }: { workspace: Workspace }) {
+export function ChatPanel({
+  workspace,
+  action
+}: {
+  workspace: Workspace;
+  action?: React.ReactNode;
+}) {
   const [visitor] = useState(visitorId);
   const [input, setInput] = useState("");
   const end = useRef<HTMLDivElement>(null);
@@ -40,24 +46,27 @@ export function ChatPanel({ workspace }: { workspace: Workspace }) {
   }
 
   return (
-    <section className="min-h-0 flex flex-col">
+    <section className="flex-1 min-h-0 flex flex-col">
       <div className="flex items-center justify-between mb-3">
-        <Label n={2}>Ask about this account</Label>
-        <Button
-          variant="secondary"
-          size="sm"
-          shape="square"
-          icon={<TrashIcon size={14} />}
-          onClick={clearHistory}
-          aria-label="Clear chat"
-        />
+        <Label>Ask about this account</Label>
+        <div className="flex gap-2">
+          <Button
+            variant="secondary"
+            size="sm"
+            shape="square"
+            icon={<TrashIcon size={14} />}
+            onClick={clearHistory}
+            aria-label="Clear chat"
+          />
+          {action}
+        </div>
       </div>
       <Surface className="flex-1 min-h-0 rounded-md ring-1 ring-kumo-line flex flex-col">
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {messages.length === 0 && (
             <Text size="sm" variant="secondary">
-              For example: "What is costing the most right now?" or "Why is the
-              alarm loop expensive?"
+              Questions about this account's incidents, for example: "What is
+              costing the most right now?" or "Why is this queue looping?"
             </Text>
           )}
           {messages.map((m) => (

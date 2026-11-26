@@ -48,20 +48,24 @@ export const prefs = {
 
 export type Workspace = { monitor: string; name: string };
 
-export const DEMO: Workspace = { monitor: "default", name: "Live demo" };
+/** This deployment's own account, shown only when the server allows it. */
+export const OWN: Workspace = {
+  monitor: "default",
+  name: "This deployment's account"
+};
 
 export const workspace = {
-  load(): Workspace {
+  load(): Workspace | null {
     const raw = get(local, "ouroboros-workspace");
     try {
       const w = raw ? (JSON.parse(raw) as Workspace) : null;
-      return w?.monitor ? w : DEMO;
+      return w?.monitor ? w : null;
     } catch {
-      return DEMO;
+      return null;
     }
   },
-  save(w: Workspace) {
-    set(local, "ouroboros-workspace", JSON.stringify(w));
+  save(w: Workspace | null) {
+    set(local, "ouroboros-workspace", w ? JSON.stringify(w) : null);
   }
 };
 

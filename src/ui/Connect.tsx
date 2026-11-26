@@ -10,9 +10,10 @@ type Account = { name: string; monitor: string };
 type Props = {
   onConnected: (w: Workspace) => void;
   onCancel: () => void;
+  cancelLabel: string;
 };
 
-export function Connect({ onConnected, onCancel }: Props) {
+export function Connect({ onConnected, onCancel, cancelLabel }: Props) {
   const [token, setToken] = useState("");
   const [remember, setRemember] = useState(false);
   const [accounts, setAccounts] = useState<Account[] | null>(null);
@@ -123,7 +124,7 @@ export function Connect({ onConnected, onCancel }: Props) {
             {busy ? "Checking..." : "Connect"}
           </button>
           <button className={secondaryButton} onClick={onCancel}>
-            Back to the demo
+            {cancelLabel}
           </button>
         </div>
       )}
