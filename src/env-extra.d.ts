@@ -4,6 +4,8 @@
 interface OptionalSecrets {
   // Write-scoped token for fixes. Without it every approved fix is a dry run.
   FIX_API_TOKEN?: string;
+  // Signs connected accounts' monitor names. Without it, /api/connect is off.
+  MONITOR_SECRET?: string;
 }
 declare namespace Cloudflare {
   interface Env extends OptionalSecrets {}

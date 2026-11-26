@@ -63,8 +63,6 @@ export async function rest<T>(
   return body.result as T;
 }
 
-// ---------- REST shapes we use (only the fields we read) ----------
-
 export type DoNamespace = {
   id: string;
   name: string;
@@ -102,3 +100,19 @@ export const listDeployments = async (a: CfAuth, script: string) =>
       `/workers/scripts/${encodeURIComponent(script)}/deployments`
     )
   ).deployments;
+
+export type Account = { id: string; name: string };
+
+/** Accounts the token can see. Works for both user and account tokens. */
+export async function accountsForToken(token: string): Promise<Account[]> {
+  const res = await fetch(`${API}/accounts?per_page=50`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+  const body = (await res.json().catch(() => ({}))) as {
+    success?: boolean;
+    result?: Account[];
+  };
+  if (!res.ok || !body.success)
+    throw new CfError("Cloudflare rejected the token.");
+  return (body.result ?? []).map((a) => ({ id: a.id, name: a.name }));
+}

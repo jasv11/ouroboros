@@ -5,9 +5,10 @@ Ouroboros watches a Cloudflare account for runaway usage, explains it, and propo
 ## Layout
 
 - `src/core/`: plain TypeScript with no Workers APIs: the collector (GraphQL + REST), detectors, pricing, fix requests, the Workers AI stream parser. Unit tests live next to the code (`*.test.ts`).
-- `src/monitor.ts`: `Monitor` agent, one per watched account. Holds incidents and scans, and accepts approvals.
+- `src/monitor.ts`: `Monitor` agent, one per watched account (`default` is the deployment's own). Scans, holds incidents, accepts approvals and applies fixes.
 - `src/chat.ts`: `Chat` agent, one per visitor. Reads from `Monitor` and can't change anything.
-- `src/workflows.ts`: `ScanWorkflow` (collect, detect, record) and `IncidentWorkflow` (explain, wait for approval, apply, re-check).
+- `src/workflows.ts`: `IncidentWorkflow`: explains an incident and waits for a decision. It never receives credentials.
+- `src/server.ts`: Worker entry: `/api/connect`, agent routing (only names we issue), and the cron.
 - `src/app.tsx`: React UI.
 - `demo/`: a deliberately broken Worker used to show detection. Every bug has a hard stop.
 
@@ -25,7 +26,7 @@ npm run deploy
 
 - **Detection is rules, not the model.** The LLM only explains a finding that the rules already made, and it never sees or quotes costs.
 - **Never change a user's account without an approval.** New fix types go through `fixRequest()` in `src/core/fixes.ts`, so they show the exact request and support dry runs.
-- **Tokens are secrets.** Don't log them, put them in errors, or return them to the client.
+- **Tokens are secrets.** Don't log them, put them in errors, return them to the client, or pass them to a Workflow (its params are stored). A connected account's token is used for one call and not kept.
 - **Check field names against the live GraphQL schema** (introspection) before using them. `docs/FINDINGS.md` lists the ones verified so far.
 - **Check the installed Agents SDK types** before using an API. The SDK changes quickly.
 - **Plain writing** in UI text and docs. Costs are always labelled as estimates.

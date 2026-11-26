@@ -8,8 +8,15 @@
   "assets": {
     "directory": "./public",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/agents/*"]
+    "run_worker_first": ["/agents/*", "/api/*"]
   },
+  "workflows": [
+    {
+      "name": "ouroboros-incident",
+      "binding": "INCIDENT_WORKFLOW",
+      "class_name": "IncidentWorkflow"
+    }
+  ],
   "durable_objects": {
     "bindings": [
       { "class_name": "Monitor", "name": "Monitor" },
@@ -23,18 +30,6 @@
       "tag": "v2",
       "deleted_classes": ["Ouroboros"],
       "new_sqlite_classes": ["Monitor", "Chat"]
-    }
-  ],
-  "workflows": [
-    {
-      "name": "ouroboros-scan",
-      "binding": "SCAN_WORKFLOW",
-      "class_name": "ScanWorkflow"
-    },
-    {
-      "name": "ouroboros-incident",
-      "binding": "INCIDENT_WORKFLOW",
-      "class_name": "IncidentWorkflow"
     }
   ],
   // The cron wakes the Monitor to scan; the agents set no alarms themselves.

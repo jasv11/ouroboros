@@ -1,0 +1,13 @@
+# Copy to .dev.vars for `npm run dev`, or set each with `wrangler secret put`.
+
+# The account this deployment watches on its own (the cron scans it).
+CF_ACCOUNT_ID=
+# Read-only token: Account Analytics, Billing, Workers Scripts, Queues, R2 (all Read).
+CF_API_TOKEN=
+# Needed to approve or reject fixes for that account. Any long random string.
+ADMIN_KEY=
+# Signs the monitor names of accounts people connect from the browser.
+# Leave empty to turn connecting off.
+MONITOR_SECRET=
+# Optional. Workers Scripts Edit + D1 Edit. Without it every fix is a dry run.
+FIX_API_TOKEN=

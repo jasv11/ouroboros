@@ -1,21 +1,76 @@
 import { getAgentByName, routeAgentRequest } from "agents";
+import { accountsForToken } from "./core/cloudflare.ts";
+import { isChatName, isMonitorName, monitorName } from "./core/ids.ts";
 
 export { Monitor } from "./monitor.ts";
 export { Chat } from "./chat.ts";
-export { ScanWorkflow, IncidentWorkflow } from "./workflows.ts";
+export { IncidentWorkflow } from "./workflows.ts";
+
+const AGENT_PATH = /^\/agents\/(monitor|chat)\/([^/]+)/;
 
 export default {
   async fetch(request: Request, env: Env) {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/api/connect" && request.method === "POST") {
+      return connect(request, env);
+    }
+
+    // Only names we hand out, so random paths can't create agents.
+    const m = AGENT_PATH.exec(url.pathname);
+    if (m) {
+      const ok = m[1] === "monitor" ? isMonitorName(m[2]) : isChatName(m[2]);
+      if (!ok) return new Response("Not found", { status: 404 });
+    }
+
     return (
       (await routeAgentRequest(request, env)) ||
       new Response("Not found", { status: 404 })
     );
   },
 
-  // Every 5 minutes. The agents set no alarms of their own, so Ouroboros
-  // can't turn into the kind of loop it looks for.
+  // The agents set no alarms of their own, so Ouroboros can't become the
+  // kind of loop it looks for. The cron only covers this deployment's account.
   async scheduled(_controller: ScheduledController, env: Env) {
     const monitor = await getAgentByName(env.Monitor, "default");
-    await monitor.scan();
+    await monitor.scheduledScan();
   }
 } satisfies ExportedHandler<Env>;
+
+/**
+ * Exchanges a read-only token for the monitor names of the accounts it can
+ * see. The token is used for this one call and not stored.
+ */
+async function connect(request: Request, env: Env) {
+  const secret = env.MONITOR_SECRET;
+  if (!secret) {
+    return error("Connecting accounts is turned off on this deployment.", 503);
+  }
+  const body = (await request.json().catch(() => null)) as {
+    token?: unknown;
+  } | null;
+  const token = typeof body?.token === "string" ? body.token.trim() : "";
+  if (!/^[A-Za-z0-9_-]{20,200}$/.test(token)) {
+    return error("That doesn't look like a Cloudflare API token.");
+  }
+
+  let accounts;
+  try {
+    accounts = await accountsForToken(token);
+  } catch {
+    return error("Cloudflare didn't accept this token.");
+  }
+  if (accounts.length === 0) return error("This token can't see any account.");
+
+  return Response.json({
+    accounts: await Promise.all(
+      accounts.map(async (a) => ({
+        name: a.name,
+        monitor: await monitorName(secret, a.id)
+      }))
+    )
+  });
+}
+
+const error = (message: string, status = 400) =>
+  Response.json({ error: message }, { status });

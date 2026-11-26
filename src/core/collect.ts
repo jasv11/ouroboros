@@ -172,8 +172,6 @@ function perHour(rows: [string, number][], hours: number) {
   return out;
 }
 
-// ---------- names for ids ----------
-
 export type Names = {
   dos: Map<string, { script: string | null; className: string | null }>;
   d1: Map<string, string>; // databaseId -> "<binding> in <script>"

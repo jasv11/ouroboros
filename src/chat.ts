@@ -6,15 +6,17 @@ import {
   type UIMessage
 } from "ai";
 import { MODEL } from "./core/explain.ts";
+import { monitorOfChat } from "./core/ids.ts";
 import { PRICING_SOURCES } from "./core/pricing.ts";
 import { sseText } from "./core/sse.ts";
 
 const MESSAGES_PER_HOUR = 20;
 const HISTORY = 10;
 
-// One instance per visitor (the browser picks a random name), so visitors
-// never see each other's conversations. It reads incidents from the Monitor
-// and can't change anything.
+/**
+ * One per visitor and account (`<monitor>--<visitor>`), so nobody sees
+ * anyone else's conversation. Reads from its Monitor; can't change anything.
+ */
 export class Chat extends AIChatAgent<Env> {
   maxPersistedMessages = 60;
 
@@ -41,9 +43,11 @@ export class Chat extends AIChatAgent<Env> {
       yield "You've reached the chat limit for this hour. The incident list on the left still updates.";
       return;
     }
-    const context = await (
-      await getAgentByName(this.env.Monitor, "default")
-    ).chatContext();
+    const monitor = await getAgentByName(
+      this.env.Monitor,
+      monitorOfChat(this.name)
+    );
+    const context = await monitor.chatContext();
 
     const history = this.messages
       .slice(-HISTORY)
