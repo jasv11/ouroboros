@@ -2,9 +2,11 @@
 
 _Catches Cloudflare code that eats its own tail (and your bill)._
 
-Ouroboros watches a Cloudflare account for usage that runs away on its own: Durable Object alarms that re-arm forever, D1 queries that read the whole table on every call. It names the one resource causing it, explains why in plain English, and proposes a fix for that resource only. Nothing changes until you approve it.
+Ouroboros watches a Cloudflare account for usage that runs away on its own: Durable Object alarms that re-arm forever, D1 queries that read the whole table on every call, queues that feed themselves, Workers that call themselves. It names the one resource causing it, explains why in plain English, and proposes a fix for that resource only. Nothing changes until you approve it.
 
-**Live demo:** https://ouroboros.mworks1404.workers.dev, watching a test account with both bugs planted. Costs shown are estimates.
+**Live demo:** https://ouroboros.mworks1404.workers.dev, watching a test account with all four bugs planted. Costs shown are estimates.
+
+![The landing page, then the live demo's incidents: a queue feedback loop and a Worker calling itself, each with its evidence and the exact fix request](docs/images/demo.gif)
 
 [![ci](https://github.com/jasv11/ouroboros/actions/workflows/ci.yml/badge.svg)](https://github.com/jasv11/ouroboros/actions/workflows/ci.yml)
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/jasv11/ouroboros)

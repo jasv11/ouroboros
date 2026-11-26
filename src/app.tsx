@@ -73,7 +73,7 @@ export default function App() {
             </a>
             <Text size="xs" variant="secondary">
               {workspace.monitor === DEMO.monitor
-                ? "Live demo: a test account with two planted bugs"
+                ? "Live demo: a test account with four planted bugs"
                 : `Watching ${workspace.name}`}
             </Text>
           </div>
