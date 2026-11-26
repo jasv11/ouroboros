@@ -1,0 +1,28 @@
+// The demo "victim": a Worker with two deliberate bugs that Ouroboros should
+// catch. Every bug has a hard stop so it can't run up a bill (see src/index.js).
+//
+// Deploy the good version first, then the buggy one, so there is a version
+// to roll back to:
+//   npx wrangler deploy -c demo/wrangler.jsonc --var ALARM_BUG:off
+//   npx wrangler deploy -c demo/wrangler.jsonc --var ALARM_BUG:on
+{
+  "name": "ouroboros-demo",
+  "main": "src/index.js",
+  "compatibility_date": "2026-07-28",
+  "workers_dev": true,
+  "durable_objects": {
+    "bindings": [{ "name": "TICKER", "class_name": "Ticker" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Ticker"] }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ouroboros-demo-db",
+      "database_id": "e4f6c13e-6bee-456e-af14-38f16f2310b7"
+    }
+  ],
+  // Runs the D1 scan bug once a minute, but only while a scan run is active.
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": { "ALARM_BUG": "off" }
+  // Secret: DEMO_KEY (every route needs it in the x-demo-key header).
+}

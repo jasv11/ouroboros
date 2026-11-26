@@ -1,0 +1,53 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ouroboros",
+  "main": "src/server.ts",
+  "compatibility_date": "2026-07-28",
+  "compatibility_flags": ["nodejs_compat"],
+  "ai": { "binding": "AI", "remote": true },
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/agents/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "class_name": "Monitor", "name": "Monitor" },
+      { "class_name": "Chat", "name": "Chat" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Ouroboros"] },
+    // v2 split the single agent into a shared Monitor and a per-visitor Chat.
+    {
+      "tag": "v2",
+      "deleted_classes": ["Ouroboros"],
+      "new_sqlite_classes": ["Monitor", "Chat"]
+    }
+  ],
+  "workflows": [
+    {
+      "name": "ouroboros-scan",
+      "binding": "SCAN_WORKFLOW",
+      "class_name": "ScanWorkflow"
+    },
+    {
+      "name": "ouroboros-incident",
+      "binding": "INCIDENT_WORKFLOW",
+      "class_name": "IncidentWorkflow"
+    }
+  ],
+  // The cron wakes the Monitor to scan; the agents set no alarms themselves.
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "vars": {
+    // "true": scan the last 30 minutes with low thresholds, so the capped
+    // demo app is caught. "false": scan the last hour with real-world thresholds.
+    "DEMO_MODE": "true"
+  },
+  // Secrets (wrangler secret put, or .dev.vars locally; never in this file):
+  //   CF_ACCOUNT_ID   account to watch
+  //   CF_API_TOKEN    read-only: Account Analytics, Billing, Workers Metadata, Queues, R2 (all Read)
+  //   ADMIN_KEY       needed to approve or reject a fix; approvals are off without it
+  //   FIX_API_TOKEN   optional, write scopes for fixes; without it every fix is a dry run
+  "observability": { "enabled": true }
+}
