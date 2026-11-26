@@ -22,7 +22,9 @@ const STATUS: Record<IncidentStatus, string> = {
 
 const PATTERN: Record<Incident["pattern"], string> = {
   do_alarm_loop: "Durable Object alarm loop",
-  d1_full_scan: "D1 full-table scan"
+  d1_full_scan: "D1 full-table scan",
+  queue_loop: "Queue feedback loop",
+  worker_self_fetch: "Worker calling itself"
 };
 
 type Props = {

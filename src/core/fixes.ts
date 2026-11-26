@@ -7,7 +7,7 @@ import type { Fix } from "./types.ts";
 
 // body is the exact JSON string that is (or would be) sent.
 export type FixRequest = {
-  method: "POST";
+  method: "POST" | "PATCH";
   path: string;
   body: string;
   summary: string;
@@ -32,7 +32,7 @@ export async function prepareFix(auth: CfAuth, fix: Fix): Promise<Fix> {
     toVersion: previous,
     note: previous
       ? fix.note
-      : `${fix.note} No earlier version was found to roll back to, so the fix is to change the code: check getAlarm() before calling setAlarm().`
+      : `${fix.note} No earlier version was found to roll back to, so the fix is a code change.`
   };
 }
 
@@ -55,6 +55,16 @@ export function fixRequest(fix: Fix): FixRequest | null {
         path: `/d1/database/${encodeURIComponent(fix.databaseId)}/query`,
         body: JSON.stringify({ sql: fix.sql }),
         summary: `Run on D1 database ${fix.databaseId}: ${fix.sql}`
+      };
+    case "pause_queue":
+      return {
+        method: "PATCH",
+        path: `/queues/${encodeURIComponent(fix.queueId)}`,
+        body: JSON.stringify({
+          queue_name: fix.queueName,
+          settings: { delivery_paused: true }
+        }),
+        summary: `Pause message delivery on queue ${fix.queueName}.`
       };
     case "none":
       return null;

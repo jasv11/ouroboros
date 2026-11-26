@@ -1,6 +1,6 @@
 # ouroboros-cf
 
-Find Cloudflare Durable Object alarm loops and D1 full-table scans from the terminal, in CI, or from a coding agent over MCP. Part of [Ouroboros](https://github.com/jasv11/ouroboros).
+Find Cloudflare Durable Object alarm loops, D1 full-table scans, queue feedback loops and Workers calling themselves from the terminal, in CI, or from a coding agent over MCP. Part of [Ouroboros](https://github.com/jasv11/ouroboros).
 
 Everything runs on your machine. The token goes from your environment to Cloudflare's API and nowhere else, and nothing changes in your account.
 

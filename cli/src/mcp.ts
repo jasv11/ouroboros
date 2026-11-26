@@ -21,7 +21,7 @@ export async function serveMcp(version: string) {
     {
       title: "Scan Cloudflare account for runaway usage",
       description:
-        "Reads the last hour of Cloudflare usage (GraphQL Analytics) and reports Durable Object alarm loops and D1 full-table scans: the resource, the evidence, an estimated cost, and a proposed fix as the exact API request. Read-only: it never changes the account. Costs are estimates from list prices.",
+        "Reads the last hour of Cloudflare usage (GraphQL Analytics) and reports Durable Object alarm loops, D1 full-table scans, queue feedback loops and Workers calling themselves: the resource, the evidence, an estimated cost, and a proposed fix as the exact API request. Read-only: it never changes the account. Costs are estimates from list prices.",
       inputSchema: {
         account_id: z
           .string()

@@ -101,6 +101,19 @@ export const listDeployments = async (a: CfAuth, script: string) =>
     )
   ).deployments;
 
+export type Queue = {
+  queue_id: string;
+  queue_name: string;
+  producers?: { type: string; script?: string }[];
+  consumers?: { type: string; script?: string; service?: string }[];
+};
+
+export const listQueues = (a: CfAuth) => rest<Queue[]>(a, "/queues");
+export const workersSubdomain = async (a: CfAuth) =>
+  (await rest<{ subdomain: string }>(a, "/workers/subdomain")).subdomain;
+export const listWorkerDomains = (a: CfAuth) =>
+  rest<{ hostname: string; service: string }[]>(a, "/workers/domains");
+
 export type Account = { id: string; name: string };
 
 /** Accounts the token can see. Works for both user and account tokens. */

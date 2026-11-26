@@ -1,7 +1,7 @@
 {
   "name": "ouroboros-cf",
   "version": "0.1.0",
-  "description": "Find Cloudflare Durable Object alarm loops and D1 full-table scans, from the terminal or a coding agent (MCP).",
+  "description": "Find Cloudflare alarm loops, D1 full-table scans, queue loops and self-calling Workers, from the terminal or a coding agent (MCP).",
   "keywords": [
     "cloudflare",
     "cost",

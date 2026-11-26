@@ -33,8 +33,10 @@ In most of these, the first sign was the invoice. [Spend Management](https://blo
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
 | Durable Object alarm loop | Many `type = "alarm"` invocations per hour in `durableObjectsInvocationsAdaptiveGroups`, at least 90% of the class's invocations, far above its baseline from the previous day | Roll the Worker back to the previous version (Deployments API)         |
 | D1 full-table scan        | A query in `d1QueriesAdaptiveGroups` that reads hundreds or thousands of rows per row it returns                                                                               | `CREATE INDEX` on the filtered columns, worked out from the query text |
+| Queue feedback loop       | A queue whose consumer Worker is also one of its producers (REST queues list), with writes in `queueMessageOperationsAdaptiveGroups` far above the previous day                | Pause delivery on the queue (`PATCH /queues/{id}`)                     |
+| Worker calling itself     | Subrequests in `workersSubrequestsAdaptiveGroups` from a Worker to its own `workers.dev` name or custom domain, far above the previous day                                     | Roll the Worker back to the previous version                           |
 
-Queue feedback loops and Worker self-recursion are next ([roadmap](docs/ROADMAP.md)). The fields used, and how they behave (lag, sampling, `scriptName` showing up as `__unknown__`), are in [docs/FINDINGS.md](docs/FINDINGS.md).
+The fields used, and how they behave (lag, sampling, `scriptName` showing up as `__unknown__`), are in [docs/FINDINGS.md](docs/FINDINGS.md).
 
 ## How it works
 
@@ -87,11 +89,16 @@ npm run deploy                   # then `wrangler secret put` each value from .d
 `demo/` is the test Worker the live demo watches. Deploy it twice, so there's a good version to roll back to:
 
 ```sh
+npx wrangler queues create ouroboros-demo-loop
 npx wrangler deploy -c demo/wrangler.jsonc --var ALARM_BUG:off
 npx wrangler secret put DEMO_KEY -c demo/wrangler.jsonc
 npx wrangler deploy -c demo/wrangler.jsonc --var ALARM_BUG:on
 curl -X POST -H "x-demo-key: $DEMO_KEY" https://ouroboros-demo.<you>.workers.dev/start-alarms
 curl -X POST -H "x-demo-key: $DEMO_KEY" https://ouroboros-demo.<you>.workers.dev/start-scan
+curl -X POST -H "x-demo-key: $DEMO_KEY" https://ouroboros-demo.<you>.workers.dev/start-queue
+curl -X POST -H "x-demo-key: $DEMO_KEY" https://ouroboros-demo.<you>.workers.dev/start-self
 ```
+
+Each bug stops on its own (see the limits at the top of `demo/src/index.js`), and `POST /stop` stops all of them.
 
 Built on Workers, the [Agents SDK](https://developers.cloudflare.com/agents/), Workflows, Durable Objects and Workers AI, starting from [`cloudflare/agents-starter`](https://github.com/cloudflare/agents-starter). Written by [Jaswanth Vadlamudi](https://github.com/jasv11) with Claude Code. MIT licensed.

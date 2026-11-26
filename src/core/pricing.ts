@@ -59,3 +59,14 @@ export function hoursLeftInMonth(now: Date) {
   const end = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1);
   return Math.max(0, (end - now.getTime()) / 3_600_000);
 }
+
+export function queueCost(u: { operations: number }) {
+  return perMillion(u.operations, PRICE.queueOpsPerMillion);
+}
+
+export function workerCost(u: { requests: number; cpuTimeUs: number }) {
+  return (
+    perMillion(u.requests, PRICE.workerRequestsPerMillion) +
+    perMillion(u.cpuTimeUs / 1000, PRICE.workerCpuPerMillionMs)
+  );
+}

@@ -11,8 +11,9 @@ const HELP = `ouroboros-cf ${VERSION}: catch Cloudflare code that loops on your 
 
 Usage:
   ouroboros-cf scan [--account <id>] [--sensitive] [--json]
-      Check the last hour of usage for Durable Object alarm loops and D1
-      full-table scans. Needs CLOUDFLARE_API_TOKEN (read-only is enough).
+      Check the last hour of usage for Durable Object alarm loops, D1
+      full-table scans, queue feedback loops and Workers calling themselves.
+      Needs CLOUDFLARE_API_TOKEN (read-only is enough).
       Exits 1 if anything is found.
 
   ouroboros-cf check [dir] [--json]

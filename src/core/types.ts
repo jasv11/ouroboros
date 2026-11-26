@@ -24,20 +24,49 @@ export type D1QueryUsage = {
   rowsWritten: number;
 };
 
+// One queue over the scan window. Producers and consumer come from the REST
+// queues list; no analytics dataset links a queue to the Workers using it.
+export type QueueUsage = {
+  queueId: string;
+  queueName: string | null;
+  writes: number; // billable write operations
+  operations: number; // all billable operations (write, read, delete, ...)
+  backlog: number; // average messages waiting
+  consumer: string | null; // Worker script that consumes the queue
+  producers: string[]; // Worker scripts with a producer binding
+};
+
+// One Worker script's calls to its own hostnames over the scan window.
+export type WorkerUsage = {
+  script: string;
+  requests: number;
+  cpuTimeUs: number;
+  selfSubrequests: number; // subrequests to its own workers.dev name or domains
+  selfHosts: string[];
+};
+
 export type Snapshot = {
   since: string; // ISO, start of the scan window
   until: string; // ISO, end of the scan window (the newest minutes are skipped)
   hours: number;
   dos: DoUsage[];
   d1: D1QueryUsage[];
+  queues: QueueUsage[];
+  workers: WorkerUsage[];
   // Per-hour baselines from the previous day, keyed like the current usage.
   baseline: {
     doAlarmsPerHour: Record<string, number>; // namespaceId -> alarms/hour
     d1RowsReadPerHour: Record<string, number>; // databaseId + "\n" + query -> rows/hour
+    queueWritesPerHour: Record<string, number>; // queueId -> writes/hour
+    selfSubrequestsPerHour: Record<string, number>; // script -> subrequests/hour
   };
 };
 
-export type Pattern = "do_alarm_loop" | "d1_full_scan";
+export type Pattern =
+  | "do_alarm_loop"
+  | "d1_full_scan"
+  | "queue_loop"
+  | "worker_self_fetch";
 
 // A proposed fix. Ouroboros never runs it without an explicit approval.
 export type Fix =
@@ -52,6 +81,12 @@ export type Fix =
       kind: "create_index";
       databaseId: string;
       sql: string;
+      note: string;
+    }
+  | {
+      kind: "pause_queue";
+      queueId: string;
+      queueName: string;
       note: string;
     }
   | { kind: "none"; note: string };
@@ -75,6 +110,12 @@ export type Thresholds = {
   // D1 full scan
   minRowsReadPerHour: number;
   minReadReturnRatio: number;
+  // Queue feedback loop
+  minQueueWritesPerHour: number;
+  queueSpikeFactor: number;
+  // Worker calling itself
+  minSelfFetchesPerHour: number;
+  selfFetchSpikeFactor: number;
 };
 
 // Demo mode uses low thresholds so the small, capped demo app trips them.
@@ -83,7 +124,11 @@ export const DEMO_THRESHOLDS: Thresholds = {
   alarmShare: 0.9,
   alarmSpikeFactor: 5,
   minRowsReadPerHour: 5_000,
-  minReadReturnRatio: 100
+  minReadReturnRatio: 100,
+  minQueueWritesPerHour: 300,
+  queueSpikeFactor: 5,
+  minSelfFetchesPerHour: 300,
+  selfFetchSpikeFactor: 5
 };
 
 export const DEFAULT_THRESHOLDS: Thresholds = {
@@ -91,5 +136,9 @@ export const DEFAULT_THRESHOLDS: Thresholds = {
   alarmShare: 0.9,
   alarmSpikeFactor: 10,
   minRowsReadPerHour: 10_000_000,
-  minReadReturnRatio: 1_000
+  minReadReturnRatio: 1_000,
+  minQueueWritesPerHour: 100_000,
+  queueSpikeFactor: 10,
+  minSelfFetchesPerHour: 100_000,
+  selfFetchSpikeFactor: 10
 };

@@ -133,3 +133,12 @@ Both demo bugs were started at 10:58:44 UTC on `ouroboros-demo` (good version de
 - **D1 full scan** was caught by the 11:20 scan: 500 rows read for each row returned. It was named from the Worker's `d1` binding ("DB in ouroboros-demo"), because the token has no D1 Read.
 - **New cron triggers start late.** The demo's `* * * * *` cron first ran at 11:08, about 9 minutes after the deploy. With Durable Object data lag, the 10-minute skip and the 5-minute scan interval, expect 10–25 minutes from "bug starts" to "incident shown".
 - **Sampled counts, again.** The demo seeded 2,000 rows; GraphQL reported 2,005 inserts.
+
+## Queue and self-call detectors (26 Nov 2026)
+
+- Introspection confirmed `queueMessageOperationsAdaptiveGroups` (`queueId`, `actionType`, `sum{billableOperations}`), `queueBacklogAdaptiveGroups` (`avg{messages}`), `workersSubrequestsAdaptiveGroups` (`scriptName`, `hostname`, `sum{subrequests}`) and `workersInvocationsAdaptive` (`sum{requests, cpuTimeUs}`). All four accept the same `datetime_geq`/`datetime_lt` filter as the other datasets.
+- **`scriptName` is filled in now** on Workers invocation and subrequest rows (for example `ouroboros`, `ouroboros-demo`). A few rows still say `__unknown__` with an empty `scriptVersion`. The Durable Object mapping still goes through `namespaceId`.
+- Subrequests to Cloudflare's own API show up with `hostname: "api.cloudflare.com"`; some rows have an empty hostname.
+- REST: `GET /queues` lists `producers[{type, script}]` and `consumers[{type, script | service}]` (the same fields wrangler reads), so a Worker that consumes its own queue can be found without reading every script's bindings. `GET /workers/subdomain` gives the account's `workers.dev` subdomain. `GET /workers/domains` lists custom domains per service.
+- Pausing delivery is `PATCH /queues/{id}` with `{"queue_name": ..., "settings": {"delivery_paused": true}}`, as `wrangler queues pause-delivery` sends it.
+- **Unverified:** the `actionType` values. The collector counts any value containing "write" as a write. This needs a live queue run to confirm.

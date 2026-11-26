@@ -6,7 +6,7 @@ import {
   ArrowSquareOutIcon,
   GithubLogoIcon
 } from "@phosphor-icons/react";
-import type { Monitor, State } from "../monitor";
+import type { Incident, Monitor, State } from "../monitor";
 import { Logo } from "./Logo";
 import { ago, money } from "./lib";
 
@@ -38,6 +38,13 @@ const INCIDENTS = [
     href: "https://community.cloudflare.com/t/worker-queue-feedback-loop-generated-5-000-bill-possibly-20-000/900297"
   }
 ];
+
+const SHORT_PATTERN: Record<Incident["pattern"], string> = {
+  do_alarm_loop: "alarm loop",
+  d1_full_scan: "full-table scan",
+  queue_loop: "queue loop",
+  worker_self_fetch: "self-calling"
+};
 
 type Props = { onOpenDemo: () => void; onConnect: () => void };
 
@@ -135,7 +142,8 @@ export function Landing({ onOpenDemo, onConnect }: Props) {
           <Step n={1} title="Reads your usage">
             Every five minutes it pulls per-resource numbers from Cloudflare's
             GraphQL Analytics API: alarm runs per Durable Object class, rows
-            read per D1 query.
+            read per D1 query, writes per queue, and calls a Worker makes to
+            itself.
           </Step>
           <Step n={2} title="Rules find it, AI explains it">
             Plain, tested rules decide what's wrong, so a model can't invent an
@@ -144,7 +152,8 @@ export function Landing({ onOpenDemo, onConnect }: Props) {
           </Step>
           <Step n={3} title="You approve the fix">
             One targeted change, shown as the exact API request: roll back that
-            Worker, or add that index. Without write access it's a dry run.
+            Worker, add that index, or pause that queue. Without write access
+            it's a dry run.
           </Step>
         </ol>
       </section>
@@ -260,9 +269,7 @@ function LivePreview({ onOpen }: { onOpen: () => void }) {
             <Badge
               variant={inc.severity === "high" ? "destructive" : "secondary"}
             >
-              {inc.pattern === "do_alarm_loop"
-                ? "alarm loop"
-                : "full-table scan"}
+              {SHORT_PATTERN[inc.pattern]}
             </Badge>
           </div>
           <div className="mt-3 grid grid-cols-2 gap-3 text-sm">

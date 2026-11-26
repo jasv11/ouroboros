@@ -1,4 +1,4 @@
-// The demo "victim": a Worker with two deliberate bugs that Ouroboros should
+// The demo "victim": a Worker with four deliberate bugs that Ouroboros should
 // catch. Every bug has a hard stop so it can't run up a bill (see src/index.js).
 //
 // Deploy the good version first, then the buggy one, so there is a version
@@ -9,6 +9,9 @@
   "name": "ouroboros-demo",
   "main": "src/index.js",
   "compatibility_date": "2026-07-28",
+  // Lets the Worker fetch its own workers.dev URL (bug 4); without it the
+  // call is refused before it reaches the Worker.
+  "compatibility_flags": ["global_fetch_strictly_public"],
   "workers_dev": true,
   "durable_objects": {
     "bindings": [{ "name": "TICKER", "class_name": "Ticker" }]
@@ -21,7 +24,20 @@
       "database_id": "e4f6c13e-6bee-456e-af14-38f16f2310b7"
     }
   ],
-  // Runs the D1 scan bug once a minute, but only while a scan run is active.
+  // Bug 3: this Worker consumes the queue it also produces into.
+  // Create it once: npx wrangler queues create ouroboros-demo-loop
+  "queues": {
+    "producers": [{ "binding": "LOOP", "queue": "ouroboros-demo-loop" }],
+    "consumers": [
+      {
+        "queue": "ouroboros-demo-loop",
+        "max_batch_size": 10,
+        "max_batch_timeout": 1,
+        "max_retries": 0
+      }
+    ]
+  },
+  // Runs the D1 scan bug (and starts bug 4's chains) once a minute, but only while a scan run is active.
   "triggers": { "crons": ["* * * * *"] },
   "vars": { "ALARM_BUG": "off" }
   // Secret: DEMO_KEY (every route needs it in the x-demo-key header).

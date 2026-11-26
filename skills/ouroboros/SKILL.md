@@ -26,4 +26,4 @@ Wait about 15 minutes after the deploy (analytics lag), then run `scan_account`.
 2. the estimated cost per hour, saying it's an estimate;
 3. the proposed fix, including the exact API request in `request`.
 
-Don't send that request yourself. Suggest it and let the user decide. For a Durable Object alarm loop, the lasting fix is a code change (`notes` describes it); a rollback only stops the current loop.
+Don't send that request yourself. Suggest it and let the user decide. For every pattern the lasting fix is a code change (`notes` describes it). A rollback or a paused queue only stops the current loop.

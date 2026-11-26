@@ -10,7 +10,11 @@ export const PATTERN_HINT: Record<Finding["pattern"], string> = {
   do_alarm_loop:
     "A Durable Object calls setAlarm() every time its alarm runs (or on every wake, from onStart or the constructor), so the alarm re-arms forever even when nobody is using the object. Alarm runs are billed as requests and each setAlarm() as a row written. Usual code fix: only call setAlarm() when getAlarm() returns null, and stop re-arming when there is no work left.",
   d1_full_scan:
-    "A D1 query filters on a column with no index, so every call reads the whole table. D1 bills rows read, not rows returned. Usual fix: add an index on the filtered column(s) and confirm it with EXPLAIN QUERY PLAN."
+    "A D1 query filters on a column with no index, so every call reads the whole table. D1 bills rows read, not rows returned. Usual fix: add an index on the filtered column(s) and confirm it with EXPLAIN QUERY PLAN.",
+  queue_loop:
+    "A Worker consumes a queue and, while handling a message, sends a message back into the same queue. Every delivery creates another one, so the queue never drains. Queues bill each write, read and delete. Usual fix: send follow-up work to a different queue, or stop after a fixed number of hops by carrying a counter in the message.",
+  worker_self_fetch:
+    "A Worker calls fetch() on its own URL, so each request makes another request to the same Worker. Each one is billed as a request plus CPU time. Usual fix: call the function directly instead of going over HTTP, or use a service binding with a depth limit."
 };
 
 export function explainPrompt(f: Finding) {

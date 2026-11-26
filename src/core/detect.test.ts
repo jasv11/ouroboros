@@ -6,6 +6,13 @@ import { DEMO_THRESHOLDS, type Snapshot } from "./types.ts";
 
 const now = new Date("2026-11-26T12:00:00Z");
 
+const emptyBaseline: Snapshot["baseline"] = {
+  doAlarmsPerHour: {},
+  d1RowsReadPerHour: {},
+  queueWritesPerHour: {},
+  selfSubrequestsPerHour: {}
+};
+
 function snap(over: Partial<Snapshot> = {}): Snapshot {
   return {
     since: "2026-11-26T11:00:00Z",
@@ -13,8 +20,10 @@ function snap(over: Partial<Snapshot> = {}): Snapshot {
     hours: 1,
     dos: [],
     d1: [],
-    baseline: { doAlarmsPerHour: {}, d1RowsReadPerHour: {} },
-    ...over
+    queues: [],
+    workers: [],
+    ...over,
+    baseline: { ...emptyBaseline, ...over.baseline }
   };
 }
 
@@ -50,7 +59,7 @@ test("ignores a busy Durable Object whose alarms are a small share of its work",
 test("ignores steady alarm traffic that matches the baseline", () => {
   const s = snap({
     dos: [loopingDo],
-    baseline: { doAlarmsPerHour: { ns1: 7000 }, d1RowsReadPerHour: {} }
+    baseline: { ...emptyBaseline, doAlarmsPerHour: { ns1: 7000 } }
   });
   assert.deepEqual(detect(s, DEMO_THRESHOLDS, now), []);
 });
@@ -106,4 +115,66 @@ test("suggestIndex handles common shapes and refuses joins", () => {
     null
   );
   assert.equal(suggestIndex("SELECT COUNT(*) FROM items"), null);
+});
+
+const loopingQueue = {
+  queueId: "q1",
+  queueName: "jobs",
+  writes: 3600,
+  operations: 10_800, // write, read and delete for each message
+  backlog: 2,
+  consumer: "worker-a",
+  producers: ["worker-a"]
+};
+
+test("flags a queue whose consumer also produces into it", () => {
+  const [f, ...rest] = detect(
+    snap({ queues: [loopingQueue] }),
+    DEMO_THRESHOLDS,
+    now
+  );
+  assert.equal(rest.length, 0);
+  assert.equal(f.pattern, "queue_loop");
+  assert.equal(f.fix.kind, "pause_queue");
+  // 10,800 operations * $0.40/M
+  assert.ok(Math.abs(f.costPerHour - 0.00432) < 1e-9, String(f.costPerHour));
+});
+
+test("ignores a busy queue fed by a different Worker", () => {
+  const q = { ...loopingQueue, producers: ["worker-b"] };
+  assert.deepEqual(detect(snap({ queues: [q] }), DEMO_THRESHOLDS, now), []);
+});
+
+test("ignores a self-producing queue running at its usual rate", () => {
+  const s = snap({
+    queues: [loopingQueue],
+    baseline: { ...emptyBaseline, queueWritesPerHour: { q1: 3000 } }
+  });
+  assert.deepEqual(detect(s, DEMO_THRESHOLDS, now), []);
+});
+
+const selfCaller = {
+  script: "api",
+  requests: 2000,
+  cpuTimeUs: 2_000_000,
+  selfSubrequests: 1800,
+  selfHosts: ["api.example.workers.dev"]
+};
+
+test("flags a Worker that keeps calling its own hostname", () => {
+  const [f, ...rest] = detect(
+    snap({ workers: [selfCaller] }),
+    DEMO_THRESHOLDS,
+    now
+  );
+  assert.equal(rest.length, 0);
+  assert.equal(f.pattern, "worker_self_fetch");
+  assert.equal(f.resource, "Worker api");
+  assert.equal(f.fix.kind, "rollback_worker");
+  assert.equal(f.evidence.selfShareOfRequests, 0.9);
+});
+
+test("ignores a Worker that calls itself a few times", () => {
+  const w = { ...selfCaller, selfSubrequests: 20 };
+  assert.deepEqual(detect(snap({ workers: [w] }), DEMO_THRESHOLDS, now), []);
 });
