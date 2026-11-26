@@ -310,7 +310,6 @@ export class Monitor extends Agent<Env, State> {
       incidents: this.incidents()
         .slice(0, 20)
         .map((i) => ({
-          id: i.id,
           resource: i.resource,
           pattern: i.pattern,
           status: i.status,

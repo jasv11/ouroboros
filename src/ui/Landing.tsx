@@ -107,13 +107,12 @@ export function Landing({ onConnect }: Props) {
             <span className="h-2 w-2 rounded-full bg-kumo-line" />
             <span className="h-2 w-2 rounded-full bg-kumo-line" />
             <span className="ml-2 font-mono text-xs text-kumo-subtle">
-              Ouroboros catching a queue loop and a Worker calling itself on a
-              test account
+              A test account with a queue loop and a Worker calling itself
             </span>
           </div>
           <img
             src="/demo.gif"
-            alt="Ouroboros finding a queue feedback loop and a Worker calling itself, with the evidence and the exact fix request for each"
+            alt="Ouroboros showing a queue feedback loop and a Worker calling itself on a test account, with the evidence, the exact fix request, and a question answered in the chat"
             width={1512}
             height={785}
             loading="lazy"

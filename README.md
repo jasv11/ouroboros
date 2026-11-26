@@ -6,7 +6,7 @@ Ouroboros watches a Cloudflare account for usage that runs away on its own: Dura
 
 **Try it:** https://ouroboros.mworks1404.workers.dev with a read-only token. The recording below is from a test account with all four bugs planted. Costs shown are estimates.
 
-![The landing page, then a test account's incidents: a queue feedback loop and a Worker calling itself, each with its evidence and the exact fix request](public/demo.gif)
+![Ouroboros on a test account: a queue feedback loop and a Worker calling itself, each with its evidence and the exact fix request, and a question answered in the chat](public/demo.gif)
 
 [![ci](https://github.com/jasv11/ouroboros/actions/workflows/ci.yml/badge.svg)](https://github.com/jasv11/ouroboros/actions/workflows/ci.yml)
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/jasv11/ouroboros)
