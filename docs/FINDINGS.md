@@ -141,4 +141,5 @@ Both demo bugs were started at 10:58:44 UTC on `ouroboros-demo` (good version de
 - Subrequests to Cloudflare's own API show up with `hostname: "api.cloudflare.com"`; some rows have an empty hostname.
 - REST: `GET /queues` lists `producers[{type, script}]` and `consumers[{type, script | service}]` (the same fields wrangler reads), so a Worker that consumes its own queue can be found without reading every script's bindings. `GET /workers/subdomain` gives the account's `workers.dev` subdomain. `GET /workers/domains` lists custom domains per service.
 - Pausing delivery is `PATCH /queues/{id}` with `{"queue_name": ..., "settings": {"delivery_paused": true}}`, as `wrangler queues pause-delivery` sends it.
-- **Unverified:** the `actionType` values. The collector counts any value containing "write" as a write. This needs a live queue run to confirm.
+- **`actionType` values seen live:** `WriteMessage`, `ReadMessage` and `DeleteMessage`, one billable operation each for small messages. Queue rows took about 5 minutes to appear for a brand-new queue.
+- The demo's self-calls showed up within a few minutes as `hostname: "ouroboros-demo.mworks1404.workers.dev"` under `scriptName: "ouroboros-demo"`, so a Worker's own `workers.dev` name is enough to match them.

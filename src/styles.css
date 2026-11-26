@@ -11,3 +11,30 @@ body,
   height: 100%;
   margin: 0;
 }
+
+/* Landing page: dashed rails and dividers, orange accent (the logo's dot). */
+@theme {
+  --color-accent: #f6821f;
+  --color-accent-hover: #e0700f;
+}
+
+.rail {
+  background-image: linear-gradient(
+    to bottom,
+    var(--color-kumo-line) 50%,
+    transparent 50%
+  );
+  background-size: 1px 12px;
+  background-repeat: repeat-y;
+}
+
+.dash-x {
+  background-image: linear-gradient(
+    to right,
+    var(--color-kumo-line) 50%,
+    transparent 50%
+  );
+  background-size: 12px 1px;
+  background-repeat: repeat-x;
+  height: 1px;
+}

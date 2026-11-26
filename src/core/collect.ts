@@ -157,8 +157,8 @@ export async function collect(
 
 type Account = UsageData["viewer"]["accounts"][number];
 
-// actionType values seen live are listed in docs/FINDINGS.md.
-const isWrite = (actionType: string) => /write/i.test(actionType);
+// Seen live: WriteMessage, ReadMessage, DeleteMessage (docs/FINDINGS.md).
+const isWrite = (actionType: string) => actionType === "WriteMessage";
 
 export function summarizeQueues(
   acc: Pick<Account, "qOps" | "qBacklog">,

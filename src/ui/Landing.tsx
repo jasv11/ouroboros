@@ -50,8 +50,15 @@ type Props = { onOpenDemo: () => void; onConnect: () => void };
 
 export function Landing({ onOpenDemo, onConnect }: Props) {
   return (
-    <div className="min-h-screen bg-kumo-canvas text-kumo-default">
-      <nav className="max-w-6xl mx-auto px-5 py-5 flex items-center justify-between">
+    <div className="relative min-h-screen bg-kumo-canvas text-kumo-default overflow-x-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-full max-w-6xl -translate-x-1/2 md:block"
+      >
+        <div className="rail absolute inset-y-0 left-0 w-px" />
+        <div className="rail absolute inset-y-0 right-0 w-px" />
+      </div>
+      <nav className="relative max-w-6xl mx-auto px-5 md:px-8 py-5 flex items-center justify-between">
         <a href="/" className="flex items-center gap-2 font-semibold">
           <Logo /> Ouroboros
         </a>
@@ -73,9 +80,11 @@ export function Landing({ onOpenDemo, onConnect }: Props) {
         </div>
       </nav>
 
-      <header className="max-w-6xl mx-auto px-5 pt-10 pb-16 grid gap-10 md:grid-cols-[1.1fr_1fr] items-center">
+      <Divider />
+      <header className="relative max-w-6xl mx-auto px-5 md:px-8 pt-14 pb-20 grid gap-10 md:grid-cols-[1.1fr_1fr] items-center">
         <div>
-          <h1 className="text-4xl md:text-5xl font-semibold tracking-tight leading-[1.1]">
+          <Label>Cost loops on Cloudflare</Label>
+          <h1 className="mt-4 text-4xl md:text-5xl font-semibold tracking-tight leading-[1.1]">
             Find the Cloudflare code that's quietly running up your bill.
           </h1>
           <p className="mt-5 text-lg text-kumo-subtle max-w-xl">
@@ -85,18 +94,20 @@ export function Landing({ onOpenDemo, onConnect }: Props) {
             runs only when you approve it.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Button
-              variant="primary"
+            <button
               onClick={onOpenDemo}
-              icon={<ArrowRightIcon size={16} />}
+              className="inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2.5 text-sm font-medium text-white hover:bg-accent-hover"
             >
-              See it catch a live bug
-            </Button>
-            <Button variant="secondary" onClick={onConnect}>
+              See it catch a live bug <ArrowRightIcon size={16} />
+            </button>
+            <button
+              onClick={onConnect}
+              className="inline-flex items-center gap-2 rounded-md bg-kumo-base px-4 py-2.5 text-sm font-medium ring-1 ring-kumo-line hover:ring-kumo-default"
+            >
               Watch your own account
-            </Button>
+            </button>
           </div>
-          <p className="mt-4 text-sm text-kumo-subtle">
+          <p className="mt-4 font-mono text-xs text-kumo-subtle">
             Read-only token. Nothing changes without your approval. Free and
             open source.
           </p>
@@ -104,9 +115,11 @@ export function Landing({ onOpenDemo, onConnect }: Props) {
         <LivePreview onOpen={onOpenDemo} />
       </header>
 
-      <section className="border-y border-kumo-hairline bg-kumo-recessed">
-        <div className="max-w-6xl mx-auto px-5 py-14">
-          <h2 className="text-2xl font-semibold">
+      <Divider />
+      <section className="relative">
+        <div className="max-w-6xl mx-auto px-5 md:px-8 py-16">
+          <Label n={1}>The problem</Label>
+          <h2 className="mt-3 text-2xl md:text-3xl font-semibold tracking-tight">
             The invoice is usually the first alert
           </h2>
           <p className="mt-2 text-kumo-subtle max-w-2xl">
@@ -120,14 +133,14 @@ export function Landing({ onOpenDemo, onConnect }: Props) {
                 href={i.href}
                 target="_blank"
                 rel="noreferrer"
-                className="group rounded-xl bg-kumo-base ring ring-kumo-line p-5 hover:ring-kumo-brand transition-shadow"
+                className="group rounded-md bg-kumo-base ring-1 ring-kumo-line p-5 hover:ring-accent transition-shadow"
               >
                 <div className="text-3xl font-semibold tabular-nums">
                   {i.amount}
                 </div>
                 <div className="mt-1 text-sm font-medium">{i.what}</div>
                 <div className="mt-3 text-sm text-kumo-subtle">{i.how}</div>
-                <div className="mt-4 text-xs text-kumo-subtle inline-flex items-center gap-1 group-hover:text-kumo-default">
+                <div className="mt-4 font-mono text-xs text-kumo-subtle inline-flex items-center gap-1 group-hover:text-accent">
                   Source <ArrowSquareOutIcon size={12} />
                 </div>
               </a>
@@ -136,9 +149,13 @@ export function Landing({ onOpenDemo, onConnect }: Props) {
         </div>
       </section>
 
-      <section className="max-w-6xl mx-auto px-5 py-16">
-        <h2 className="text-2xl font-semibold">How it works</h2>
-        <ol className="mt-8 grid gap-8 md:grid-cols-3">
+      <Divider />
+      <section className="relative max-w-6xl mx-auto px-5 md:px-8 py-16">
+        <Label n={2}>How it works</Label>
+        <h2 className="mt-3 text-2xl md:text-3xl font-semibold tracking-tight">
+          From usage numbers to one approved fix
+        </h2>
+        <ol className="mt-10 grid gap-px overflow-hidden rounded-md bg-kumo-line ring-1 ring-kumo-line md:grid-cols-3">
           <Step n={1} title="Reads your usage">
             Every five minutes it pulls per-resource numbers from Cloudflare's
             GraphQL Analytics API: alarm runs per Durable Object class, rows
@@ -158,8 +175,12 @@ export function Landing({ onOpenDemo, onConnect }: Props) {
         </ol>
       </section>
 
-      <section className="max-w-6xl mx-auto px-5 pb-16">
-        <h2 className="text-2xl font-semibold">Use it where you work</h2>
+      <Divider />
+      <section className="relative max-w-6xl mx-auto px-5 md:px-8 py-16">
+        <Label n={3}>Where it runs</Label>
+        <h2 className="mt-3 text-2xl md:text-3xl font-semibold tracking-tight">
+          Use it where you work
+        </h2>
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           <Way
             title="In the browser"
@@ -184,10 +205,12 @@ export function Landing({ onOpenDemo, onConnect }: Props) {
         </div>
       </section>
 
-      <section className="border-t border-kumo-hairline">
-        <div className="max-w-6xl mx-auto px-5 py-14 grid gap-8 md:grid-cols-2">
+      <Divider />
+      <section className="relative">
+        <div className="max-w-6xl mx-auto px-5 md:px-8 py-16 grid gap-8 md:grid-cols-2">
           <div>
-            <h2 className="text-2xl font-semibold">
+            <Label n={4}>Safety</Label>
+            <h2 className="mt-3 text-2xl md:text-3xl font-semibold tracking-tight">
               Built to be trusted with an account
             </h2>
             <p className="mt-2 text-kumo-subtle">
@@ -217,8 +240,9 @@ export function Landing({ onOpenDemo, onConnect }: Props) {
         </div>
       </section>
 
-      <footer className="border-t border-kumo-hairline">
-        <div className="max-w-6xl mx-auto px-5 py-8 flex flex-wrap items-center justify-between gap-3 text-sm text-kumo-subtle">
+      <Divider />
+      <footer className="relative">
+        <div className="max-w-6xl mx-auto px-5 md:px-8 py-8 flex flex-wrap items-center justify-between gap-3 text-sm text-kumo-subtle">
           <span className="flex items-center gap-2">
             <Logo size={16} /> Ouroboros · MIT · runs on Cloudflare Workers
           </span>
@@ -249,10 +273,10 @@ function LivePreview({ onOpen }: { onOpen: () => void }) {
   return (
     <button
       onClick={onOpen}
-      className="text-left rounded-2xl bg-kumo-base ring ring-kumo-line p-5 shadow-sm hover:ring-kumo-brand transition-shadow"
+      className="text-left rounded-md bg-kumo-base ring-1 ring-kumo-line p-5 hover:ring-accent transition-shadow"
     >
-      <div className="flex items-center justify-between text-xs text-kumo-subtle">
-        <span className="inline-flex items-center gap-2">
+      <div className="flex items-center justify-between font-mono text-xs text-kumo-subtle">
+        <span className="inline-flex items-center gap-2 uppercase tracking-wider">
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full rounded-full bg-kumo-danger opacity-60 animate-ping" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-kumo-danger" />
@@ -280,11 +304,11 @@ function LivePreview({ onOpen }: { onOpen: () => void }) {
             />
           </div>
           {inc.request && (
-            <pre className="mt-4 rounded-lg bg-kumo-recessed p-3 text-xs font-mono whitespace-pre-wrap break-all text-kumo-subtle">
+            <pre className="mt-4 rounded-md bg-kumo-recessed p-3 text-xs font-mono whitespace-pre-wrap break-all text-kumo-subtle">
               {`${inc.request.method} ${inc.request.path}\n${inc.request.body}`}
             </pre>
           )}
-          <div className="mt-4 text-sm inline-flex items-center gap-1">
+          <div className="mt-4 text-sm font-medium text-accent inline-flex items-center gap-1">
             Open the incident <ArrowRightIcon size={14} />
           </div>
         </div>
@@ -301,9 +325,9 @@ function LivePreview({ onOpen }: { onOpen: () => void }) {
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-lg bg-kumo-recessed px-3 py-2">
+    <div className="rounded-md bg-kumo-recessed px-3 py-2">
       <div className="text-lg font-semibold tabular-nums">{value}</div>
-      <div className="text-xs text-kumo-subtle">{label}</div>
+      <div className="font-mono text-xs text-kumo-subtle">{label}</div>
     </div>
   );
 }
@@ -318,8 +342,8 @@ function Step({
   children: React.ReactNode;
 }) {
   return (
-    <li>
-      <div className="text-sm font-mono text-kumo-subtle">0{n}</div>
+    <li className="bg-kumo-base p-6">
+      <div className="font-mono text-xs text-accent">STEP 0{n}</div>
       <div className="mt-2 font-semibold">{title}</div>
       <p className="mt-2 text-sm text-kumo-subtle">{children}</p>
     </li>
@@ -338,11 +362,11 @@ function Way({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl bg-kumo-base ring ring-kumo-line p-5 flex flex-col">
+    <div className="rounded-md bg-kumo-base ring-1 ring-kumo-line p-5 flex flex-col">
       <div className="font-semibold">{title}</div>
       <p className="mt-2 text-sm text-kumo-subtle flex-1">{children}</p>
       {code && (
-        <pre className="mt-4 rounded-lg bg-kumo-recessed px-3 py-2 text-xs font-mono">
+        <pre className="mt-4 rounded-md bg-kumo-recessed px-3 py-2 text-xs font-mono">
           {code}
         </pre>
       )}
@@ -354,8 +378,22 @@ function Way({
 function Point({ children }: { children: React.ReactNode }) {
   return (
     <li className="flex gap-3">
-      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-kumo-brand" />
+      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-[1px] bg-accent" />
       <span>{children}</span>
     </li>
+  );
+}
+
+function Divider() {
+  return <div aria-hidden="true" className="dash-x relative w-full" />;
+}
+
+/** Small monospace section label, e.g. "[01] THE PROBLEM". */
+function Label({ n, children }: { n?: number; children: React.ReactNode }) {
+  return (
+    <div className="font-mono text-xs uppercase tracking-wider text-kumo-subtle">
+      {n !== undefined && <span className="text-accent">[0{n}] </span>}
+      {children}
+    </div>
   );
 }
