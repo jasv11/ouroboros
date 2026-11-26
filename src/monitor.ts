@@ -244,7 +244,12 @@ export class Monitor extends Agent<Env, State> {
     if (this.own)
       throw new Error("This deployment's own account can't be disconnected.");
     await this.verify(creds.token);
-    await this.destroy();
+    this.sql`DELETE FROM incidents`;
+    this.sql`DELETE FROM scans`;
+    this.sql`DELETE FROM meta`;
+    this.publish();
+    // destroy() closes this connection, so let the reply go out first.
+    setTimeout(() => void this.destroy(), 1_000);
     return { ok: true };
   }
 
