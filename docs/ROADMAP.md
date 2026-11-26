@@ -8,12 +8,13 @@
 - An incident Workflow that explains with Llama 3.3 and waits for a decision; approved fixes run as dry runs unless write access is given, and are checked on later scans.
 - Web UI with incidents and approvals, plus a chat about stored incidents.
 - A demo Worker with both bugs behind hard stops.
+- `ouroboros-cf`: `scan` and `check` from the terminal, plus a local MCP server and a Claude Code skill.
 
 ## Next
 
 1. **Queue feedback loops.** Find a Worker that consumes and produces the same queue (from its bindings), with write volume rising and no backlog drain. Fix: pause delivery (`PATCH /queues/{id}` with `delivery_paused`).
 2. **Worker self-recursion.** Find subrequests to the Worker's own hostname (`workersSubrequestsAdaptiveGroups.hostname`). Fix: roll back.
-3. **CLI and MCP server.** `npx ouroboros-cf scan`, and a local MCP server with `scan_account`, `explain_incident` and `propose_fix` for coding agents. The token stays on your machine. Plus `check_code` for static checks before deploy (`setAlarm()` without `getAlarm()`, a consumer sending to its own queue, a Worker fetching its own route).
+3. **Publish `ouroboros-cf` to npm.**
 
 ## Later, if there's a need
 

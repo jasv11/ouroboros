@@ -24,7 +24,8 @@ In most of these, the first sign was the invoice. [Spend Management](https://blo
 
 1. **Look at the demo.** The link above watches a test account. In the demo, approving a fix is a dry run that shows the exact request it would send.
 2. **Watch your own account.** Click _Watch your own account_, create a token from the pre-filled link (read-only: Account Analytics, Billing, Workers Scripts, Queues, R2), and paste it. Ouroboros finds the account from the token. The token stays in your browser and is sent with each scan. Scans run every 5 minutes while the page is open.
-3. **Deploy your own copy.** Use the button above, or see [Development](#development). Your copy scans your account every 5 minutes with the tab closed, using a token you store as a Worker secret.
+3. **From a terminal or a coding agent.** `npx ouroboros-cf scan` checks an account, and `npx ouroboros-cf check .` looks for loop patterns in code before you deploy. `npx ouroboros-cf mcp` exposes both to Claude Code, Codex or Cursor. Everything runs locally with your token. See [cli/README.md](cli/README.md).
+4. **Deploy your own copy.** Use the button above, or see [Development](#development). Your copy scans your account every 5 minutes with the tab closed, using a token you store as a Worker secret.
 
 ## What it detects
 

@@ -148,22 +148,29 @@ export function d1FullScan(
 // Suggest an index for the simple, common case: equality or range filters on
 // one table. Returns null for anything it can't read with confidence.
 export function suggestIndex(sql: string): string | null {
+  const f = filteredColumns(sql);
+  if (!f) return null;
+  const cols = f.columns.join(", ");
+  return `CREATE INDEX IF NOT EXISTS idx_${f.table}_${f.columns.join("_")} ON ${f.table}(${cols});`;
+}
+
+/** The table and WHERE columns of a simple single-table query, or null. */
+export function filteredColumns(
+  sql: string
+): { table: string; columns: string[] } | null {
   const s = sql.replace(/\s+/g, " ").trim();
   const from = /\bfrom\s+["`[]?(\w+)["`\]]?/i.exec(s);
   const where =
     /\bwhere\s+(.+?)(?:\border\s+by\b|\bgroup\s+by\b|\blimit\b|$)/i.exec(s);
-  if (!from || !where) return null;
-  if (/\bjoin\b/i.test(s)) return null;
-  const table = from[1];
-  const cols: string[] = [];
+  if (!from || !where || /\bjoin\b/i.test(s)) return null;
+  const columns: string[] = [];
   for (const m of where[1].matchAll(
     /["`[]?(\w+)["`\]]?\s*(?:=|<|>|<=|>=|\bin\b|\blike\b)/gi
   )) {
-    const c = m[1];
-    if (!cols.includes(c) && !/^\d/.test(c)) cols.push(c);
+    if (!columns.includes(m[1]) && !/^\d/.test(m[1])) columns.push(m[1]);
   }
-  if (cols.length === 0 || cols.length > 3) return null;
-  return `CREATE INDEX IF NOT EXISTS idx_${table}_${cols.join("_")} ON ${table}(${cols.join(", ")});`;
+  if (columns.length === 0 || columns.length > 3) return null;
+  return { table: from[1], columns };
 }
 
 function severity(costPerHour: number, spike: number): Finding["severity"] {

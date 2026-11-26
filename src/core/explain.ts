@@ -6,7 +6,7 @@ import type { Finding } from "./types.ts";
 
 export const MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
 
-const PATTERN_HINT: Record<Finding["pattern"], string> = {
+export const PATTERN_HINT: Record<Finding["pattern"], string> = {
   do_alarm_loop:
     "A Durable Object calls setAlarm() every time its alarm runs (or on every wake, from onStart or the constructor), so the alarm re-arms forever even when nobody is using the object. Alarm runs are billed as requests and each setAlarm() as a row written. Usual code fix: only call setAlarm() when getAlarm() returns null, and stop re-arming when there is no work left.",
   d1_full_scan:

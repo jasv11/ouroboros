@@ -11,6 +11,8 @@ Ouroboros watches a Cloudflare account for runaway usage, explains it, and propo
 - `src/server.ts`: Worker entry: `/api/connect`, agent routing (only names we issue), and the cron.
 - `src/app.tsx`: React UI.
 - `demo/`: a deliberately broken Worker used to show detection. Every bug has a hard stop.
+- `cli/`: the `ouroboros-cf` npm package (scan, check, local MCP server). It imports `src/core` and is bundled with esbuild (`npm run build:cli`).
+- `skills/ouroboros/`: the Claude Code skill that tells agents when to use the MCP tools.
 
 ## Commands
 

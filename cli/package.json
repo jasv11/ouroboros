@@ -1,0 +1,41 @@
+{
+  "name": "ouroboros-cf",
+  "version": "0.1.0",
+  "description": "Find Cloudflare Durable Object alarm loops and D1 full-table scans, from the terminal or a coding agent (MCP).",
+  "keywords": [
+    "cloudflare",
+    "cost",
+    "d1",
+    "durable-objects",
+    "mcp",
+    "workers"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jasv11/ouroboros.git",
+    "directory": "cli"
+  },
+  "bin": {
+    "ouroboros-cf": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/main.ts --bundle --platform=node --target=node20 --format=esm --outfile=dist/cli.js --external:@modelcontextprotocol/sdk --external:zod --banner:js=\"#!/usr/bin/env node\"",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -19,3 +19,5 @@ jobs:
       - run: npm test
       # Bundles the Worker and checks bindings without an account.
       - run: npx vite build && npx wrangler deploy --dry-run
+      # The demo has two planted bugs; the checker must find them.
+      - run: npm run build:cli && ! node cli/dist/cli.js check demo

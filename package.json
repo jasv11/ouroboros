@@ -18,7 +18,8 @@
     "format": "oxfmt --write .",
     "lint": "oxlint src/",
     "check": "oxfmt --check . && oxlint src/ && tsc",
-    "test": "node --test src/core/*.test.ts"
+    "test": "node --test src/core/*.test.ts",
+    "build:cli": "cd cli && npx --no-install esbuild src/main.ts --bundle --platform=node --target=node20 --format=esm --outfile=dist/cli.js --external:@modelcontextprotocol/sdk --external:zod \"--banner:js=#!/usr/bin/env node\""
   },
   "dependencies": {
     "@cloudflare/ai-chat": "^0.9.3",
