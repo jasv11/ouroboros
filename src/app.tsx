@@ -64,10 +64,15 @@ export default function App() {
   }
 
   if (page === "landing") {
-    return <Landing onConnect={() => go(workspace ? "app" : "connect")} />;
+    return <Landing onConnect={() => go("app")} />;
   }
 
-  const current = workspace ?? (ownAccount ? OWN : null);
+  // A saved "own account" from before it was hidden no longer opens.
+  const usable =
+    workspace && (workspace.monitor !== OWN.monitor || ownAccount)
+      ? workspace
+      : null;
+  const current = usable ?? (ownAccount ? OWN : null);
   const connecting = page === "connect" || !current;
 
   return (
