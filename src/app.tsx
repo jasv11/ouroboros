@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button, Text } from "@cloudflare/kumo";
 import { MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { useAgent } from "agents/react";
@@ -6,27 +6,71 @@ import type { Monitor } from "./monitor";
 import { ChatPanel } from "./ui/ChatPanel";
 import { Connect } from "./ui/Connect";
 import { Incidents } from "./ui/Incidents";
+import { Landing } from "./ui/Landing";
+import { Logo } from "./ui/Logo";
 import { DEMO, errorText, prefs, tokens, workspace as saved } from "./ui/lib";
 import type { Workspace } from "./ui/lib";
 
+type Page = "landing" | "app" | "connect";
+
+const PATHS: Record<Page, string> = {
+  landing: "/",
+  app: "/app",
+  connect: "/app/connect"
+};
+
+const pageOf = (path: string): Page =>
+  path.startsWith("/app/connect")
+    ? "connect"
+    : path.startsWith("/app")
+      ? "app"
+      : "landing";
+
 export default function App() {
+  const [page, setPage] = useState<Page>(() => pageOf(location.pathname));
   const [workspace, setWorkspace] = useState<Workspace>(saved.load);
-  const [connecting, setConnecting] = useState(false);
+
+  useEffect(() => {
+    const onPop = () => setPage(pageOf(location.pathname));
+    addEventListener("popstate", onPop);
+    return () => removeEventListener("popstate", onPop);
+  }, []);
+
+  function go(p: Page) {
+    if (location.pathname !== PATHS[p]) history.pushState(null, "", PATHS[p]);
+    setPage(p);
+    scrollTo(0, 0);
+  }
 
   function open(w: Workspace) {
     saved.save(w);
     setWorkspace(w);
-    setConnecting(false);
+    go("app");
   }
+
+  if (page === "landing") {
+    return (
+      <Landing onOpenDemo={() => open(DEMO)} onConnect={() => go("connect")} />
+    );
+  }
+
+  const connecting = page === "connect";
 
   return (
     <div className="flex flex-col h-screen bg-kumo-elevated">
       <header className="px-5 py-3 bg-kumo-base border-b border-kumo-line">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-lg font-semibold text-kumo-default">
-              Ouroboros
-            </h1>
+            <a
+              href="/"
+              onClick={(e) => {
+                e.preventDefault();
+                go("landing");
+              }}
+              className="flex items-center gap-2 text-lg font-semibold text-kumo-default"
+            >
+              <Logo /> Ouroboros
+            </a>
             <Text size="xs" variant="secondary">
               {workspace.monitor === DEMO.monitor
                 ? "Live demo: a test account with two planted bugs"
@@ -35,11 +79,7 @@ export default function App() {
           </div>
           <div className="flex items-center gap-2">
             {workspace.monitor === DEMO.monitor ? (
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => setConnecting(true)}
-              >
+              <Button variant="primary" size="sm" onClick={() => go("connect")}>
                 Watch your own account
               </Button>
             ) : (
@@ -69,7 +109,7 @@ export default function App() {
 
       {connecting ? (
         <main className="flex-1 overflow-y-auto p-4">
-          <Connect onConnected={open} onCancel={() => setConnecting(false)} />
+          <Connect onConnected={open} onCancel={() => go("app")} />
         </main>
       ) : (
         <main
