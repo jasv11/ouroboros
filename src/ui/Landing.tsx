@@ -8,6 +8,7 @@ import {
 } from "@phosphor-icons/react";
 import type { Incident, Monitor, State } from "../monitor";
 import { Logo } from "./Logo";
+import { Divider, Label } from "./parts";
 import { ago, money } from "./lib";
 
 const REPO = "https://github.com/jasv11/ouroboros";
@@ -381,19 +382,5 @@ function Point({ children }: { children: React.ReactNode }) {
       <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-[1px] bg-accent" />
       <span>{children}</span>
     </li>
-  );
-}
-
-function Divider() {
-  return <div aria-hidden="true" className="dash-x relative w-full" />;
-}
-
-/** Small monospace section label, e.g. "[01] THE PROBLEM". */
-function Label({ n, children }: { n?: number; children: React.ReactNode }) {
-  return (
-    <div className="font-mono text-xs uppercase tracking-wider text-kumo-subtle">
-      {n !== undefined && <span className="text-accent">[0{n}] </span>}
-      {children}
-    </div>
   );
 }

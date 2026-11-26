@@ -1,15 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { useAgent } from "agents/react";
-import { Button, Surface, Text } from "@cloudflare/kumo";
+import { Surface, Text } from "@cloudflare/kumo";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import type { Credentials, Monitor, State } from "../monitor";
 import { IncidentCard } from "./IncidentCard";
+import { Label, secondaryButton } from "./parts";
 import { ago, DEMO, errorText, prefs, tokens, type Workspace } from "./lib";
 
 const AUTO_SCAN_MS = 5 * 60_000;
 
 const field =
-  "w-full rounded-lg px-3 py-1.5 text-sm bg-kumo-base text-kumo-default ring ring-kumo-line outline-none";
+  "w-full rounded-md px-3 py-1.5 text-sm bg-kumo-base text-kumo-default ring ring-kumo-line outline-none";
 
 export function Incidents({ workspace }: { workspace: Workspace }) {
   const [state, setState] = useState<State | null>(null);
@@ -86,17 +87,15 @@ export function Incidents({ workspace }: { workspace: Workspace }) {
 
   return (
     <section className="min-h-0 flex flex-col">
-      <div className="flex items-start justify-between gap-3 mb-2">
+      <div className="flex items-start justify-between gap-3 mb-3">
         <div>
           <div className="flex items-center gap-2">
-            <Text bold>
+            <Label n={1}>
               Incidents
-              {waiting.length
-                ? ` · ${waiting.length} waiting for approval`
-                : ""}
-            </Text>
+              {waiting.length ? ` · ${waiting.length} waiting` : ""}
+            </Label>
             <span
-              className={`h-2 w-2 rounded-full ${connected ? "bg-green-500" : "bg-red-500"}`}
+              className={`h-1.5 w-1.5 rounded-full ${connected ? "bg-green-500" : "bg-red-500"}`}
               title={connected ? "Connected" : "Reconnecting"}
             />
           </div>
@@ -112,15 +111,13 @@ export function Incidents({ workspace }: { workspace: Workspace }) {
             </Text>
           )}
         </div>
-        <Button
-          variant="secondary"
-          size="sm"
-          icon={<ArrowClockwiseIcon size={14} />}
+        <button
+          className={secondaryButton}
           onClick={() => scan()}
           disabled={!own && !token}
         >
-          Scan now
-        </Button>
+          <ArrowClockwiseIcon size={14} /> Scan now
+        </button>
       </div>
 
       {waiting.length > 0 && own && state?.approvalsEnabled && (
@@ -166,12 +163,13 @@ export function Incidents({ workspace }: { workspace: Workspace }) {
 
       <div className="flex-1 overflow-y-auto space-y-3 pr-1">
         {incidents.length === 0 ? (
-          <Surface className="rounded-xl p-4 ring ring-kumo-line">
+          <Surface className="rounded-md p-4 ring-1 ring-kumo-line">
             <Text size="sm" variant="secondary">
-              Nothing running away right now. Ouroboros looks for Durable
-              Objects whose alarms keep re-arming and D1 queries that read the
-              whole table. Costs are estimates from Cloudflare's list prices,
-              not your invoice.
+              Nothing running away right now. Ouroboros looks for Durable Object
+              alarms that keep re-arming, D1 queries that read the whole table,
+              queues that feed themselves and Workers that call themselves.
+              Costs are estimates from Cloudflare's list prices, not your
+              invoice.
             </Text>
           </Surface>
         ) : (

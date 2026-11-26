@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Text } from "@cloudflare/kumo";
+import { Button } from "@cloudflare/kumo";
 import { MoonIcon, SunIcon } from "@phosphor-icons/react";
 import { useAgent } from "agents/react";
 import type { Monitor } from "./monitor";
@@ -8,6 +8,7 @@ import { Connect } from "./ui/Connect";
 import { Incidents } from "./ui/Incidents";
 import { Landing } from "./ui/Landing";
 import { Logo } from "./ui/Logo";
+import { Divider, primaryButton, secondaryButton } from "./ui/parts";
 import { DEMO, errorText, prefs, tokens, workspace as saved } from "./ui/lib";
 import type { Workspace } from "./ui/lib";
 
@@ -57,8 +58,8 @@ export default function App() {
   const connecting = page === "connect";
 
   return (
-    <div className="flex flex-col h-screen bg-kumo-elevated">
-      <header className="px-5 py-3 bg-kumo-base border-b border-kumo-line">
+    <div className="flex flex-col h-screen bg-kumo-canvas text-kumo-default">
+      <header className="px-5 md:px-8 py-4">
         <div className="max-w-6xl mx-auto flex items-center justify-between gap-3">
           <div className="min-w-0">
             <a
@@ -67,35 +68,31 @@ export default function App() {
                 e.preventDefault();
                 go("landing");
               }}
-              className="flex items-center gap-2 text-lg font-semibold text-kumo-default"
+              className="flex items-center gap-2 font-semibold text-kumo-default"
             >
               <Logo /> Ouroboros
             </a>
-            <Text size="xs" variant="secondary">
+            <div className="mt-0.5 font-mono text-xs text-kumo-subtle truncate">
               {workspace.monitor === DEMO.monitor
                 ? "Live demo: a test account with four planted bugs"
                 : `Watching ${workspace.name}`}
-            </Text>
+            </div>
           </div>
           <div className="flex items-center gap-2">
             {workspace.monitor === DEMO.monitor ? (
-              <Button variant="primary" size="sm" onClick={() => go("connect")}>
+              <button className={primaryButton} onClick={() => go("connect")}>
                 Watch your own account
-              </Button>
+              </button>
             ) : (
               <>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => open(DEMO)}
-                >
+                <button className={secondaryButton} onClick={() => open(DEMO)}>
                   Live demo
-                </Button>
+                </button>
                 <Disconnect workspace={workspace} onDone={() => open(DEMO)} />
               </>
             )}
             <a
-              className="text-sm text-kumo-subtle underline"
+              className="text-sm text-kumo-subtle hover:text-kumo-default"
               href="https://github.com/jasv11/ouroboros"
               target="_blank"
               rel="noreferrer"
@@ -106,6 +103,7 @@ export default function App() {
           </div>
         </div>
       </header>
+      <Divider />
 
       {connecting ? (
         <main className="flex-1 overflow-y-auto p-4">
@@ -114,7 +112,7 @@ export default function App() {
       ) : (
         <main
           key={workspace.monitor}
-          className="flex-1 min-h-0 max-w-6xl w-full mx-auto grid grid-cols-1 md:grid-cols-2 gap-4 p-4"
+          className="flex-1 min-h-0 max-w-6xl w-full mx-auto grid grid-cols-1 md:grid-cols-[1.2fr_1fr] gap-6 px-5 md:px-8 py-6"
         >
           <Incidents workspace={workspace} />
           <ChatPanel workspace={workspace} />
@@ -150,14 +148,13 @@ function Disconnect({
   }
 
   return (
-    <Button
-      variant="secondary"
-      size="sm"
+    <button
+      className={secondaryButton}
       onClick={disconnect}
       title={error ?? "Delete this account's incidents and forget the token"}
     >
       Disconnect
-    </Button>
+    </button>
   );
 }
 

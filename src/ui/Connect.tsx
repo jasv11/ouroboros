@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Button, Surface, Text } from "@cloudflare/kumo";
+import { Surface, Text } from "@cloudflare/kumo";
+import { primaryButton, secondaryButton } from "./parts";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { readOnlyTokenUrl } from "../core/ids";
 import { errorText, tokens, type Workspace } from "./lib";
@@ -47,7 +48,7 @@ export function Connect({ onConnected, onCancel }: Props) {
   }
 
   return (
-    <Surface className="max-w-xl mx-auto mt-8 rounded-xl p-6 ring ring-kumo-line space-y-4">
+    <Surface className="max-w-xl mx-auto mt-8 rounded-md p-6 ring-1 ring-kumo-line space-y-4">
       <div>
         <h2 className="text-lg font-semibold text-kumo-default">
           Watch your own account
@@ -79,7 +80,7 @@ export function Connect({ onConnected, onCancel }: Props) {
           Paste it here:
           <input
             type="password"
-            className="mt-1 w-full rounded-lg px-3 py-2 text-sm bg-kumo-base text-kumo-default ring ring-kumo-line outline-none"
+            className="mt-1 w-full rounded-md px-3 py-2 text-sm bg-kumo-base text-kumo-default ring ring-kumo-line outline-none"
             placeholder="Read-only API token"
             aria-label="Read-only API token"
             autoComplete="off"
@@ -103,28 +104,27 @@ export function Connect({ onConnected, onCancel }: Props) {
             This token can see more than one account. Pick one:
           </Text>
           {accounts.map((a) => (
-            <Button
+            <button
               key={a.monitor}
-              variant="secondary"
-              className="w-full justify-start"
+              className={`${secondaryButton} w-full !justify-start`}
               onClick={() => choose(a)}
             >
               {a.name}
-            </Button>
+            </button>
           ))}
         </div>
       ) : (
         <div className="flex gap-2">
-          <Button
-            variant="primary"
+          <button
+            className={primaryButton}
             onClick={submit}
             disabled={busy || token.trim().length < 20}
           >
             {busy ? "Checking..." : "Connect"}
-          </Button>
-          <Button variant="secondary" onClick={onCancel}>
+          </button>
+          <button className={secondaryButton} onClick={onCancel}>
             Back to the demo
-          </Button>
+          </button>
         </div>
       )}
       {error && <Text size="sm">{error}</Text>}

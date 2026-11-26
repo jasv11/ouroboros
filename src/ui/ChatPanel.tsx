@@ -9,6 +9,7 @@ import {
 } from "@phosphor-icons/react";
 import { Streamdown } from "streamdown";
 import type { Chat } from "../chat";
+import { Label, primaryButton } from "./parts";
 import { textOf, visitorId, type Workspace } from "./lib";
 
 export function ChatPanel({ workspace }: { workspace: Workspace }) {
@@ -40,8 +41,8 @@ export function ChatPanel({ workspace }: { workspace: Workspace }) {
 
   return (
     <section className="min-h-0 flex flex-col">
-      <div className="flex items-center justify-between mb-2">
-        <Text bold>Ask about this account</Text>
+      <div className="flex items-center justify-between mb-3">
+        <Label n={2}>Ask about this account</Label>
         <Button
           variant="secondary"
           size="sm"
@@ -51,7 +52,7 @@ export function ChatPanel({ workspace }: { workspace: Workspace }) {
           aria-label="Clear chat"
         />
       </div>
-      <Surface className="flex-1 min-h-0 rounded-xl ring ring-kumo-line flex flex-col">
+      <Surface className="flex-1 min-h-0 rounded-md ring-1 ring-kumo-line flex flex-col">
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {messages.length === 0 && (
             <Text size="sm" variant="secondary">
@@ -67,10 +68,10 @@ export function ChatPanel({ workspace }: { workspace: Workspace }) {
               }
             >
               <div
-                className={`max-w-[90%] rounded-xl px-3 py-2 text-sm ${
+                className={`max-w-[90%] rounded-md px-3 py-2 text-sm ${
                   m.role === "user"
-                    ? "bg-kumo-brand text-white"
-                    : "bg-kumo-base text-kumo-default"
+                    ? "bg-accent text-white"
+                    : "explain bg-kumo-recessed text-kumo-default"
                 }`}
               >
                 {m.role === "user" ? (
@@ -84,14 +85,14 @@ export function ChatPanel({ workspace }: { workspace: Workspace }) {
           <div ref={end} />
         </div>
         <form
-          className="flex gap-2 p-3 border-t border-kumo-line"
+          className="flex gap-2 p-3 border-t border-dashed border-kumo-line"
           onSubmit={(e) => {
             e.preventDefault();
             send();
           }}
         >
           <input
-            className="flex-1 rounded-lg px-3 py-2 text-sm bg-kumo-base text-kumo-default ring ring-kumo-line outline-none"
+            className="flex-1 rounded-md px-3 py-2 text-sm bg-kumo-base text-kumo-default ring ring-kumo-line outline-none"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask a question"
@@ -107,13 +108,9 @@ export function ChatPanel({ workspace }: { workspace: Workspace }) {
               aria-label="Stop"
             />
           ) : (
-            <Button
-              type="submit"
-              variant="primary"
-              shape="square"
-              icon={<PaperPlaneRightIcon size={16} />}
-              aria-label="Send"
-            />
+            <button type="submit" className={primaryButton} aria-label="Send">
+              <PaperPlaneRightIcon size={16} />
+            </button>
           )}
         </form>
       </Surface>
