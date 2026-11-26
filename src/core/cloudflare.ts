@@ -24,6 +24,7 @@ export async function graphql<T>(
       variables: { accountTag: auth.accountId, ...variables }
     })
   });
+  if (res.status >= 500) throw outage(res.status, "GraphQL");
   if (!res.ok) throw new CfError(`GraphQL HTTP ${res.status}`);
   const body = (await res.json()) as {
     data?: T;
@@ -50,6 +51,10 @@ export async function rest<T>(
       ...(init.headers ?? {})
     }
   });
+  // During outages the API answers 5xx, sometimes with a misleading
+  // "Unable to authenticate request". Say what it is instead.
+  if (res.status >= 500)
+    throw outage(res.status, `${init.method ?? "GET"} ${path}`);
   const body = (await res.json().catch(() => ({}))) as {
     success?: boolean;
     result?: T;
@@ -62,6 +67,11 @@ export async function rest<T>(
   }
   return body.result as T;
 }
+
+const outage = (status: number, what: string) =>
+  new CfError(
+    `Cloudflare's API had a server error (HTTP ${status}) on ${what}. This is on Cloudflare's side; try again in a few minutes, or check cloudflarestatus.com.`
+  );
 
 export type DoNamespace = {
   id: string;
