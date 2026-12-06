@@ -104,6 +104,13 @@ export class Monitor extends Agent<Env, State> {
       .sql`CREATE INDEX IF NOT EXISTS incidents_key ON incidents (key, last_seen)`;
     this.sql`CREATE TABLE IF NOT EXISTS scans (
       at TEXT, findings INTEGER, opened INTEGER, error TEXT)`;
+    // Without these, every "latest scan" lookup read the whole table: about
+    // 5M rows a day once a week of 5-minute scans had piled up.
+    this.sql`CREATE INDEX IF NOT EXISTS scans_at ON scans (at)`;
+    this
+      .sql`CREATE INDEX IF NOT EXISTS incidents_last_seen ON incidents (last_seen)`;
+    this
+      .sql`CREATE INDEX IF NOT EXISTS incidents_first_seen ON incidents (first_seen)`;
     this.sql`CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT)`;
     this.publish();
   }
@@ -190,8 +197,9 @@ export class Monitor extends Agent<Env, State> {
   private finishScan(s: ScanSummary) {
     this.sql`UPDATE scans SET findings = ${s.findings}, opened = ${s.opened},
       error = ${s.error} WHERE at = ${s.at}`;
-    const weekAgo = new Date(Date.now() - 7 * 86_400_000).toISOString();
-    this.sql`DELETE FROM scans WHERE at < ${weekAgo}`;
+    // Only the last few scans are ever shown or sent to the model.
+    const dayAgo = new Date(Date.now() - 86_400_000).toISOString();
+    this.sql`DELETE FROM scans WHERE at < ${dayAgo}`;
     this.publish();
   }
 
