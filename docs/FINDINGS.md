@@ -143,3 +143,22 @@ Both demo bugs were started at 10:58:44 UTC on `ouroboros-demo` (good version de
 - Pausing delivery is `PATCH /queues/{id}` with `{"queue_name": ..., "settings": {"delivery_paused": true}}`, as `wrangler queues pause-delivery` sends it.
 - **`actionType` values seen live:** `WriteMessage`, `ReadMessage` and `DeleteMessage`, one billable operation each for small messages. Queue rows took about 5 minutes to appear for a brand-new queue.
 - The demo's self-calls showed up within a few minutes as `hostname: "ouroboros-demo.mworks1404.workers.dev"` under `scriptName: "ouroboros-demo"`, so a Worker's own `workers.dev` name is enough to match them.
+
+## Ouroboros ran up its own Durable Object reads (27 Nov – 6 Dec 2026)
+
+The Monitor saves a row in its `scans` table on every five-minute scan, and that table had no index on `at`. Every lookup of the latest scan, the update when a scan finished, the cleanup of old rows and each state push read the whole table, about 9 times per scan. Old rows were deleted after 7 days, so the table grew to about 2,000 rows and then stayed there.
+
+From `durableObjectsPeriodicGroups` for the Monitor namespace, rows read per day:
+
+| Date    | Rows read       | Rows written |
+| ------- | --------------- | ------------ |
+| 27 Nov  | 851,616         | 2,304        |
+| 29 Nov  | 2,510,496       | 2,304        |
+| 2 Dec   | 4,998,816       | 2,304        |
+| 3–5 Dec | about 5,090,000 | about 2,300  |
+
+Reads grew by about 830,000 a day while writes stayed flat, then levelled off once the 7-day cleanup kicked in. From 2 Dec the account went over the Workers Free limit of 5M Durable Object rows read a day, and Cloudflare blocked Durable Object requests until midnight UTC each day. On the Free plan that means errors, not a bill.
+
+The fix (6 Dec) adds an index on `scans(at)` and on the incident sort columns, and keeps one day of scans. `EXPLAIN QUERY PLAN` went from `SCAN scans` to `SEARCH scans USING INDEX scans_at` for each of those queries. Rows read per 15 minutes went from 57,900 to 67–201 right after the deploy, about 99.7% less.
+
+None of the current detectors would have caught this: it isn't an alarm loop, and Durable Object SQLite queries don't show up per query the way D1 queries do. Rows read that grow every day while rows written stay flat is the signature, and it is visible per namespace in `durableObjectsPeriodicGroups`.
