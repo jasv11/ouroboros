@@ -39,7 +39,8 @@
     // demo app is caught. "false": scan the last hour with real-world thresholds.
     "DEMO_MODE": "true",
     // "true": the UI shows this deployment's own account (CF_ACCOUNT_ID) to
-    // anyone who opens it. "false": only accounts people connect themselves.
+    // anyone who opens it, and the cron scans it every 5 minutes. "false":
+    // only accounts people connect themselves, and the cron does nothing.
     "SHOW_OWN_ACCOUNT": "false"
   },
   // Secrets (wrangler secret put, or .dev.vars locally; never in this file):

@@ -42,8 +42,10 @@ export default {
   },
 
   // The agents set no alarms of their own, so Ouroboros can't become the
-  // kind of loop it looks for. The cron only covers this deployment's account.
+  // kind of loop it looks for. The cron only covers this deployment's account,
+  // and only when the UI shows it: results nobody can see aren't worth a scan.
   async scheduled(_controller: ScheduledController, env: Env) {
+    if (!showOwnAccount(env)) return;
     const monitor = await getAgentByName(env.Monitor, "default");
     await monitor.scheduledScan();
   }

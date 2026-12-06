@@ -26,7 +26,7 @@ In most of these, the first sign was the invoice. [Spend Management](https://blo
 
 1. **Watch your own account.** Click _Watch your own account_, create a token from the pre-filled link (read-only: Account Analytics, Billing, Workers Scripts, Queues, R2), and paste it. Ouroboros finds the account from the token. The token stays in your browser and is sent with each scan. Scans run every 5 minutes while the page is open.
 2. **From a terminal or a coding agent.** `npx ouroboros-cf scan` checks an account, and `npx ouroboros-cf check .` looks for loop patterns in code before you deploy. `npx ouroboros-cf mcp` exposes both to Claude Code, Codex or Cursor. Everything runs locally with your token. See [cli/README.md](cli/README.md).
-3. **Deploy your own copy.** Use the button above, or see [Development](#development). Your copy scans your account every 5 minutes with the tab closed, using a token you store as a Worker secret. Set `SHOW_OWN_ACCOUNT` to `"true"` in `wrangler.jsonc` to see that account in the UI; it is off by default because anyone with the URL could then see its incidents. Without a write token, an approved fix is a dry run that shows the exact request.
+3. **Deploy your own copy.** Use the button above, or see [Development](#development). Set `SHOW_OWN_ACCOUNT` to `"true"` in `wrangler.jsonc`, and your copy scans your account every 5 minutes with the tab closed, using a token you store as a Worker secret, and shows it in the UI. It is off by default because anyone with the URL could then see its incidents; while it is off, the cron does nothing. Without a write token, an approved fix is a dry run that shows the exact request.
 
 ## What it detects
 
